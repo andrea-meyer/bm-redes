@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <title>Buena Madera · Generador de Redes</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#4e1f13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="BM Redes">
+  <link rel="apple-touch-icon" href="assets/logo/icon-180.png">
+  <link rel="icon" href="assets/logo/icon-192.png">
+
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+
+  <!-- Contenido de la marca (editable). ?t= evita usar una copia vieja. -->
+  <script>document.write('<script src="marca.js?t=' + Date.now() + '"><\/script>');</script>
+
+  <!-- Exportación a JPG -->
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.min.js"></script>
+
+  <style>
+    :root {
+      --choco: #4e1f13;
+      --choco-2: #5a2416;
+      --choco-3: #7a3a24;
+      --crema: #f3e9d6;
+      --crema-2: #fbf6ec;
+      --kraft: #e6d5b8;
+      --linea: #dcc9a8;
+      --miel: #d9a441;
+      --texto: #2b1a12;
+      --gris: #7d6a5c;
+      --ok: #3f6b3a;
+      --error: #a3321f;
+      --radio: 14px;
+      --sombra: 0 6px 20px rgba(78, 31, 19, .12);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: var(--crema);
+      color: var(--texto);
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h1, h2, h3 { font-family: 'Oswald', sans-serif; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+
+    /* ============ BARRA SUPERIOR ============ */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--choco);
+      color: var(--crema);
+      padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .topbar img { width: 38px; height: 38px; }
+    .topbar .marca { font-family: 'Oswald'; font-size: 17px; line-height: 1; text-transform: uppercase; letter-spacing: .04em; min-width: 0; }
+    @media (max-width: 430px) {
+      .topbar { gap: 8px; padding-left: 10px; padding-right: 10px; }
+      .topbar img { width: 34px; height: 34px; }
+      .topbar .marca { font-size: 15px; letter-spacing: .02em; }
+    }
+    .topbar .marca small { display: block; font-family: 'Montserrat'; text-transform: none; font-size: 11px; letter-spacing: 0; opacity: .75; }
+    .topbar .sp { flex: 1; }
+    .icon-btn {
+      background: transparent; border: 1px solid rgba(243,233,214,.35); color: var(--crema);
+      height: 36px; min-width: 36px; padding: 0 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .icon-btn .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--miel); flex: none; }
+    .icon-btn { white-space: nowrap; flex: none; }
+    .icon-btn .dot.on { background: #8bc34a; }
+
+    /* Pasos */
+    .pasos { display: flex; background: var(--choco-2); }
+    .pasos button {
+      flex: 1; background: none; border: 0; color: rgba(243,233,214,.55);
+      font-family: 'Oswald'; text-transform: uppercase; letter-spacing: .06em; font-size: 14px;
+      padding: 9px 4px; border-bottom: 3px solid transparent;
+    }
+    .pasos button.activo { color: var(--crema); border-bottom-color: var(--miel); }
+    .pasos button:disabled { cursor: default; }
+
+    main { max-width: 1100px; margin: 0 auto; padding: 16px 14px 120px; }
+    .pantalla h1 { font-size: 26px; color: var(--choco); margin-bottom: 4px; }
+    .sub { color: var(--gris); font-size: 13.5px; margin: 0 0 14px; }
+
+    /* ============ CAMPOS ============ */
+    .campo { margin: 16px 0; }
+    .campo > label, .etq { display: block; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--choco-3); margin-bottom: 6px; }
+    .etq small, .campo > label small { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--gris); }
+    textarea, input[type=text], input[type=password], select {
+      width: 100%; border: 1.5px solid var(--linea); background: var(--crema-2); border-radius: 12px;
+      padding: 11px 12px; outline: none; line-height: 1.4;
+    }
+    textarea:focus, input:focus, select:focus { border-color: var(--choco-3); background: #fff; }
+    textarea { resize: vertical; min-height: 74px; }
+
+    .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .tema {
+      background: var(--crema-2); border: 1.5px solid var(--linea); border-radius: 12px;
+      padding: 10px 4px 8px; text-align: center; font-weight: 600; font-size: 12.5px; line-height: 1.2;
+    }
+    .tema span { display: block; font-size: 22px; margin-bottom: 3px; }
+    .tema.activo { background: var(--choco); color: var(--crema); border-color: var(--choco); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1.5px solid var(--linea); background: var(--crema-2); border-radius: 999px;
+      padding: 7px 12px; font-size: 13px; font-weight: 600; line-height: 1.2;
+    }
+    .chip.activo { background: var(--choco); border-color: var(--choco); color: var(--crema); }
+    .chip.off { opacity: .45; text-decoration: line-through; }
+    .chip.marcado { background: var(--miel); border-color: var(--miel); color: var(--choco); }
+
+    .seg { display: inline-flex; border: 1.5px solid var(--choco); border-radius: 999px; overflow: hidden; }
+    .seg button { border: 0; background: transparent; padding: 8px 16px; font-weight: 700; font-size: 13px; color: var(--choco); }
+    .seg button.activo { background: var(--choco); color: var(--crema); }
+
+    details.extra { border: 1.5px dashed var(--linea); border-radius: var(--radio); padding: 4px 12px; margin: 16px 0; background: rgba(251,246,236,.6); }
+    details.extra summary { cursor: pointer; padding: 10px 0; font-weight: 700; color: var(--choco-3); list-style: none; }
+    details.extra summary::-webkit-details-marker { display: none; }
+    details.extra summary::before { content: '+ '; }
+    details.extra[open] summary::before { content: '– '; }
+
+    .btn {
+      border: 0; border-radius: 999px; padding: 14px 20px; font-weight: 700; font-size: 15px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-pri { background: var(--choco); color: var(--crema); box-shadow: var(--sombra); }
+    .btn-pri:disabled { opacity: .5; }
+    .btn-sec { background: var(--crema-2); color: var(--choco); border: 1.5px solid var(--choco); }
+    .btn-link { background: none; border: 0; color: var(--choco-3); font-weight: 700; text-decoration: underline; padding: 6px 0; }
+    .btn-full { width: 100%; }
+    .fila { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .fila > .btn { flex: 1; }
+    .mini-btn { border: 1.5px solid var(--linea); background: var(--crema-2); border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 700; color: var(--choco); }
+
+    .ref-box { display: flex; align-items: center; gap: 10px; }
+    .ref-box img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1.5px solid var(--linea); }
+
+    .aviso { background: #fff4dc; border: 1.5px solid var(--miel); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin: 12px 0; }
+    .aviso.error { background: #fbe9e5; border-color: var(--error); color: var(--error); }
+
+    /* ============ PASO 2 · FOTO ============ */
+    .foto-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+    .foto-box {
+      position: relative; margin: 0 auto; width: min(100%, 380px, calc(56vh * 9 / 16)); aspect-ratio: 9 / 16;
+      background: var(--kraft);
+      border-radius: 16px; overflow: hidden; box-shadow: var(--sombra);
+    }
+    .foto-box.feed { aspect-ratio: 3 / 4; width: min(100%, 400px, calc(56vh * 3 / 4)); }
+    .foto-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cargando {
+      position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(243,233,214,.82); color: var(--choco); text-align: center; padding: 20px; font-weight: 600;
+    }
+    .spin { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--linea); border-top-color: var(--choco); animation: girar 1s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .vacio { background: linear-gradient(rgba(230,213,184,.82), rgba(230,213,184,.82)), url('assets/texturas/anillos-chocolate.png') center / 70% no-repeat; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; color: var(--choco-3); font-weight: 600; }
+    .historial { display: flex; gap: 6px; overflow-x: auto; padding: 2px; }
+    .historial img { width: 54px; height: 72px; object-fit: cover; border-radius: 8px; border: 2px solid transparent; cursor: pointer; flex: none; }
+    .historial img.activo { border-color: var(--choco); }
+    .estado-textos { font-size: 13px; color: var(--gris); display: flex; align-items: center; gap: 6px; }
+    .estado-textos .ok { color: var(--ok); font-weight: 700; }
+    .caja { background: var(--crema-2); border: 1.5px solid var(--linea); border-radius: var(--radio); padding: 12px; }
+    .caja h3 { font-size: 15px; color: var(--choco); margin-bottom: 8px; }
+
+    /* ============ PASO 3 · PUBLICAR ============ */
+    .pub-layout { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+    /* Los hijos de las grillas pueden achicarse: si no, la vista previa fija el ancho y desborda al achicar la ventana */
+    .pub-layout > *, .foto-layout > * { min-width: 0; }
+    .preview-col { background: var(--crema); padding-bottom: 6px; }
+    .stage-area { width: 100%; height: 52vh; display: flex; justify-content: center; align-items: flex-start; overflow: hidden; }
+    .stage-frame { position: relative; overflow: hidden; border-radius: 10px; box-shadow: var(--sombra); touch-action: none; }
+    .drag-hint { text-align: center; font-size: 11.5px; color: var(--gris); margin-top: 5px; }
+    .ctrl-fila { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+
+    .disenos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .diseno { border: 2px solid var(--linea); border-radius: 10px; padding: 0; background: none; overflow: hidden; text-align: center; font-size: 11.5px; font-weight: 700; color: var(--choco); }
+    .diseno .m { height: 64px; position: relative; }
+    .diseno .n { padding: 4px 0; background: var(--crema-2); }
+    .diseno.activo { border-color: var(--choco); box-shadow: 0 0 0 2px var(--miel); }
+    .m-chocolate { background: linear-gradient(#b08a66 0 58%, var(--choco) 58%); }
+    .m-negro { background: linear-gradient(#8d6e55, #070707 85%); }
+    .m-sello { background: #f6f1e7; }
+    .m-sello::before { content: ''; position: absolute; left: 10%; right: 10%; top: 8%; height: 55%; background: #b08a66; }
+    .m-sello::after { content: ''; position: absolute; left: 10%; width: 50%; bottom: 14%; height: 6px; background: #111; }
+    .m-limpia { background: linear-gradient(#a8835f, #6d4b33); }
+    .m-limpia::after { content: ''; position: absolute; right: 8%; top: 8%; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; }
+
+    .copy-area { min-height: 190px; font-size: 14px; }
+    .contador { font-size: 12px; color: var(--gris); text-align: right; margin-top: 4px; }
+    .contador.alto { color: var(--error); }
+
+    .acciones {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+      background: rgba(243,233,214,.96); backdrop-filter: blur(6px);
+      border-top: 1px solid var(--linea);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex; gap: 8px; justify-content: center;
+    }
+    .acciones .btn { flex: 1; max-width: 420px; }
+    .acciones .btn-sec { flex: 0 0 auto; }
+
+    /* Modales */
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(43,26,18,.55); display: flex; align-items: flex-end; justify-content: center; }
+    .modal-card {
+      background: var(--crema); width: 100%; max-width: 560px; max-height: 92vh; overflow: auto;
+      border-radius: 20px 20px 0 0; padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 700px) { .modal { align-items: center; } .modal-card { border-radius: 20px; } }
+    .modal-card h2 { color: var(--choco); font-size: 22px; margin-bottom: 6px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .cerrar { background: none; border: 0; font-size: 26px; color: var(--choco); line-height: 1; padding: 4px 8px; }
+    .pasos-ayuda { padding-left: 20px; margin: 8px 0; font-size: 14px; line-height: 1.5; }
+    .pasos-ayuda a { color: var(--choco-3); font-weight: 700; }
+    .galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .galeria button { border: 0; padding: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 4; }
+    .galeria img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prompt-box { white-space: pre-wrap; font-size: 12.5px; background: var(--crema-2); border: 1.5px solid var(--linea); border-radius: 12px; padding: 10px; max-height: 180px; overflow: auto; }
+
+    /* Cámara */
+    .camara { position: fixed; inset: 0; z-index: 70; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    .cam-visor { position: relative; --ar: 9 / 16; --r: .5625; width: min(100vw, calc((100vh - 190px) * var(--r))); aspect-ratio: var(--ar); overflow: hidden; background: #111; outline: 2px solid rgba(243,233,214,.6); }
+    .cam-visor video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cam-visor .tercios { position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(90deg, transparent calc(33.33% - 1px), rgba(255,255,255,.25) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255,255,255,.25) 66.66%, transparent calc(66.66% + 1px)),
+                  linear-gradient(transparent calc(33.33% - 1px), rgba(255,255,255,.25) 33.33%, transparent calc(33.33% + 1px), transparent calc(66.66% - 1px), rgba(255,255,255,.25) 66.66%, transparent calc(66.66% + 1px)); }
+    .camara .seg { border-color: var(--crema); }
+    .camara .seg button { color: var(--crema); }
+    .camara .seg button.activo { background: var(--crema); color: var(--choco); }
+    .cam-barra { display: flex; align-items: center; justify-content: space-between; width: 100%; max-width: 460px; padding: 0 22px; }
+    .cam-btn { background: none; border: 0; color: #fff; font-weight: 700; padding: 10px; min-width: 84px; }
+    .cam-disparo { width: 74px; height: 74px; border-radius: 50%; border: 5px solid #fff; background: var(--crema); box-shadow: 0 0 0 3px #000 inset; }
+    .cam-disparo:active { transform: scale(.94); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 80;
+      background: var(--choco); color: var(--crema); padding: 10px 16px; border-radius: 999px; font-weight: 600; font-size: 13.5px;
+      box-shadow: var(--sombra); max-width: 90vw; text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none;
+    }
+    .toast.ver { opacity: 1; }
+
+    @media (min-width: 900px) {
+      .foto-layout { grid-template-columns: 400px minmax(0, 1fr); align-items: start; }
+      .pub-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+      .preview-col { position: sticky; top: 100px; z-index: 5; }
+      .stage-area { height: calc(100vh - 220px); }
+      .temas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    /* =====================================================================
+       PIEZA (1080 px de ancho; se escala para la vista previa)
+       ===================================================================== */
+    #stage { position: absolute; left: 0; top: 0; width: 1080px; overflow: hidden; transform-origin: top left; font-family: 'Montserrat'; }
+    #stage.f-historia { height: 1920px; }
+    #stage.f-feed { height: 1440px; }
+    #stage .ph { position: absolute; overflow: hidden; background: #3a2419; }
+    #stage .ph img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+    #stage .tit { margin: 0; }
+    #stage .usuario { font-weight: 600; letter-spacing: .04em; }
+
+    /* --- Chocolate + crema --- */
+    .d-chocolate { background: var(--choco); color: var(--crema); }
+    .d-chocolate .ph { left: 0; top: 0; width: 1080px; }
+    .f-historia.d-chocolate .ph { height: 1100px; }
+    .f-feed.d-chocolate .ph { height: 850px; }
+    .d-chocolate .ph::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--miel); opacity: .9; }
+    .d-chocolate .anillos { position: absolute; width: 900px; height: 900px; right: -330px; bottom: -380px; background: url('assets/texturas/anillos-crema.png') center / contain no-repeat; opacity: .07; }
+    .d-chocolate .sello-disco { position: absolute; right: 70px; width: 250px; height: 250px; border-radius: 50%; background: var(--choco); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 8px var(--miel); }
+    .f-historia.d-chocolate .sello-disco { top: 975px; }
+    .f-feed.d-chocolate .sello-disco { top: 725px; width: 220px; height: 220px; }
+    .d-chocolate .sello-disco img { width: 86%; }
+    .d-chocolate .txt { position: absolute; left: 80px; right: 80px; }
+    .f-historia.d-chocolate .txt { top: 1160px; bottom: 300px; }
+    .f-feed.d-chocolate .txt { top: 900px; bottom: 120px; }
+    .d-chocolate .tit { font-family: 'Oswald'; font-weight: 600; text-transform: uppercase; line-height: 1.02; letter-spacing: .005em; max-width: 680px; }
+    .d-chocolate .tit em { font-style: normal; color: var(--miel); }
+    .d-chocolate .baj { margin-top: 26px; font-size: 34px; font-weight: 500; line-height: 1.3; color: rgba(243,233,214,.82); max-width: 800px; }
+    .d-chocolate .pie { position: absolute; left: 80px; right: 80px; display: flex; align-items: center; gap: 22px; font-size: 30px; color: var(--miel); }
+    .d-chocolate .pie::after { content: ''; flex: 1; height: 2px; background: rgba(217,164,65,.45); }
+    .f-historia.d-chocolate .pie { bottom: 230px; }
+    .f-feed.d-chocolate .pie { bottom: 60px; }
+
+    /* --- Negro premium --- */
+    .d-negro { background: #070707; color: #f5f5f4; }
+    .d-negro .ph { inset: 0; }
+    .d-negro .velo { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(7,7,7,.35) 0%, rgba(7,7,7,0) 22%, rgba(7,7,7,0) 42%, rgba(7,7,7,.82) 68%, #070707 100%); }
+    .d-negro .txt { position: absolute; left: 90px; right: 90px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .f-historia.d-negro .txt { bottom: 300px; }
+    .f-feed.d-negro .txt { bottom: 80px; }
+    .d-negro .tit { text-transform: none; font-family: 'Playfair Display'; font-weight: 400; line-height: 1.08; letter-spacing: -.01em; color: #fafaf9; }
+    .d-negro .tit em { font-style: italic; color: #a8a29e; }
+    .d-negro .baj { margin-top: 26px; font-size: 24px; letter-spacing: .32em; text-transform: uppercase; color: #d6d3d1; font-weight: 500; }
+    .d-negro .linea { width: 90px; height: 1px; background: rgba(214,211,209,.5); margin: 36px 0 30px; }
+    .d-negro .pie { display: flex; align-items: center; gap: 22px; font-size: 24px; color: #a8a29e; letter-spacing: .12em; }
+    .d-negro .pie img { width: 120px; }
+    .d-negro .marca-top { position: absolute; left: 0; right: 0; text-align: center; font-size: 22px; letter-spacing: .5em; color: rgba(245,245,244,.85); font-weight: 500; }
+    .f-historia.d-negro .marca-top { top: 250px; }
+    .f-feed.d-negro .marca-top { top: 64px; }
+
+    /* --- Sello blanco y negro --- */
+    .d-sello { background: #f6f1e7; color: #141414; }
+    .d-sello .ph { left: 56px; right: 56px; }
+    .f-historia.d-sello .ph { top: 190px; height: 1020px; }
+    .f-feed.d-sello .ph { top: 56px; height: 880px; }
+    .d-sello .sello-disco { position: absolute; right: 30px; width: 270px; height: 270px; border-radius: 50%; background: #f6f1e7; display: flex; align-items: center; justify-content: center; }
+    .f-historia.d-sello .sello-disco { top: 1050px; }
+    .f-feed.d-sello .sello-disco { top: 795px; width: 240px; height: 240px; }
+    .d-sello .sello-disco img { width: 88%; }
+    .d-sello .txt { position: absolute; left: 70px; right: 330px; }
+    .f-historia.d-sello .txt { top: 1250px; bottom: 330px; }
+    .f-feed.d-sello .txt { top: 965px; bottom: 120px; right: 300px; }
+    .d-sello .tit { font-family: 'Oswald'; font-weight: 700; text-transform: uppercase; line-height: 1.12; }
+    .d-sello .tit em { font-style: normal; background: linear-gradient(transparent 14%, #141414 14%, #141414 94%, transparent 94%); color: #f6f1e7; padding: 0 .12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .d-sello .baj { margin-top: 20px; font-size: 32px; font-weight: 500; line-height: 1.3; color: #3d3d3d; }
+    .d-sello .pie { position: absolute; left: 70px; right: 70px; display: flex; align-items: center; gap: 20px; font-size: 26px; border-top: 3px solid #141414; padding-top: 22px; }
+    .d-sello .pie span:last-child { margin-left: auto; letter-spacing: .2em; font-family: 'Oswald'; text-transform: uppercase; }
+    .f-historia.d-sello .pie { bottom: 220px; }
+    .f-feed.d-sello .pie { bottom: 44px; }
+
+    /* --- Foto limpia --- */
+    .d-limpia { background: #1a120c; color: #fff; }
+    .d-limpia .ph { inset: 0; }
+    .d-limpia .velo { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
+    .d-limpia .sello-esq { position: absolute; left: 50%; transform: translateX(-50%); width: 240px; }
+    .f-historia.d-limpia .sello-esq { top: 220px; }
+    .f-feed.d-limpia .sello-esq { top: 56px; width: 210px; }
+    .d-limpia .txt { position: absolute; left: 72px; right: 72px; }
+    .f-historia.d-limpia .txt { bottom: 290px; }
+    .f-feed.d-limpia .txt { bottom: 76px; }
+    .d-limpia .tit { font-family: 'Oswald'; font-weight: 500; text-transform: uppercase; line-height: 1.04; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+    .d-limpia .tit em { font-style: normal; color: #f1cf8a; }
+    .d-limpia .baj { margin-top: 16px; font-size: 30px; font-weight: 500; color: rgba(255,255,255,.9); text-shadow: 0 1px 10px rgba(0,0,0,.4); }
+    .d-limpia .pie { margin-top: 26px; font-size: 24px; color: rgba(255,255,255,.85); letter-spacing: .08em; }
+  </style>
+</head>
+<body>
+
+  <!-- ===================== BARRA SUPERIOR ===================== -->
+  <header class="topbar">
+    <img src="assets/logo/sello-crema.png" alt="">
+    <div class="sp"></div>
+    <button class="icon-btn" id="btn-instalar" hidden>Instalar</button>
+    <button class="icon-btn" id="btn-nueva" data-nueva title="Borrar lo actual y empezar una imagen nueva">＋ Nueva imagen</button>
+    <button class="icon-btn" id="btn-config" title="Conectar la IA (Gemini)"><span class="dot" id="dot-gemini"></span><span id="lbl-ia">Conectar a IA</span></button>
+  </header>
+  <nav class="pasos" id="pasos">
+    <button data-paso="1">1 · Idea</button>
+    <button data-paso="2">2 · Foto</button>
+    <button data-paso="3">3 · Publicar</button>
+  </nav>
+
+  <main>
+    <!-- ===================== PASO 1 · IDEA ===================== -->
+    <section class="pantalla" id="p1">
+      <h1>¿Qué querés publicar?</h1>
+      <p class="sub">Contalo con tus palabras. Con esto se genera la foto y los textos.</p>
+
+      <div class="temas" id="temas"></div>
+
+      <div class="campo">
+        <label for="idea-foto">¿Qué se ve en la foto?</label>
+        <textarea id="idea-foto" rows="3"></textarea>
+      </div>
+
+      <div class="campo">
+        <span class="etq">¿Tenés tu propia foto? <small>(opcional)</small></span>
+        <div class="fila">
+          <button class="mini-btn" id="btn-p1-camara">📷 Sacar foto</button>
+          <button class="mini-btn" id="btn-p1-subir">🖼️ Subir foto</button>
+        </div>
+        <div class="ref-box caja" id="propia-box" hidden style="margin-top:10px;padding:8px">
+          <img id="ref-img" alt="">
+          <div style="flex:1;min-width:0">
+            <div class="seg" id="seg-uso" style="display:flex">
+              <button data-uso="tal-cual" style="flex:1;padding:8px 6px">Usarla así</button>
+              <button data-uso="retocar" style="flex:1;padding:8px 6px">Retocarla con IA</button>
+            </div>
+            <p class="sub" id="uso-ayuda" style="margin:6px 0 0;font-size:12px"></p>
+          </div>
+          <button class="cerrar" id="btn-ref-quitar" title="Quitar foto">×</button>
+        </div>
+        <div class="chips" id="chips-retoque-1" hidden style="margin-top:8px"></div>
+      </div>
+
+      <div class="campo">
+        <label for="idea-historia">¿Qué querés contar?</label>
+        <textarea id="idea-historia" rows="3"></textarea>
+      </div>
+
+      <div class="campo">
+        <span class="etq">Formato</span>
+        <div class="seg" id="seg-formato-1">
+          <button data-formato="historia">Historia 9:16</button>
+          <button data-formato="feed">Feed 3:4</button>
+        </div>
+      </div>
+
+      <details class="extra" id="detalles">
+        <summary>Sumar detalles (opcional)</summary>
+        <div class="campo">
+          <span class="etq">Pieza</span>
+          <div class="chips" id="chips-productos"></div>
+        </div>
+        <div class="campo">
+          <span class="etq">Maderas</span>
+          <div class="chips" id="chips-maderas"></div>
+        </div>
+        <div class="campo">
+          <span class="etq">Objetivo</span>
+          <div class="chips" id="chips-objetivo"></div>
+        </div>
+        <div class="campo">
+          <label for="idea-dato">Dato a incluir <small>(precio, medida, fecha, promo… se usa tal cual)</small></label>
+          <input type="text" id="idea-dato" placeholder="Ej.: 48 x 32 cm · envíos a todo el país">
+        </div>
+      </details>
+
+      <div class="aviso" id="aviso-sin-clave" hidden>
+        Todavía no configuraste Gemini en este celular. Podés seguir igual: te armo el pedido para pegarlo en la app de Gemini.
+        <button class="btn-link" data-abrir-config>Configurar ahora</button>
+      </div>
+
+      <button class="btn btn-pri btn-full" id="btn-generar">Generar foto y textos →</button>
+    </section>
+
+    <!-- ===================== PASO 2 · FOTO ===================== -->
+    <section class="pantalla" id="p2" hidden>
+      <h1>La foto</h1>
+      <p class="sub" id="p2-sub">Si no te convence, pedí otra o decile qué cambiar.</p>
+
+      <div class="foto-layout">
+        <div>
+          <div class="foto-box" id="foto-box">
+            <img id="foto-img" alt="" hidden>
+            <div class="vacio" id="foto-vacio">Todavía no hay foto.<br>Elegí una opción de abajo.</div>
+            <div class="cargando" id="foto-cargando" hidden>
+              <div class="spin"></div>
+              <div id="foto-cargando-txt">Gemini está creando la foto…<br><small>Puede tardar hasta 30 segundos</small></div>
+            </div>
+          </div>
+          <div class="historial" id="historial" style="margin-top:10px"></div>
+        </div>
+
+        <div>
+          <div class="aviso error" id="foto-error" hidden></div>
+
+          <div class="caja" id="caja-retoque" style="margin-bottom:12px">
+            <h3>Retocar esta foto con IA</h3>
+            <div class="chips" id="chips-retoque-2"></div>
+            <button class="btn btn-sec btn-full" id="btn-retocar" style="margin-top:10px">Retocar</button>
+            <p class="sub" id="nota-retoque" hidden style="margin:8px 0 0;font-size:12.5px">Con tu cuenta gratis, el retoque se hace en la app de Gemini: te manda la foto y el pedido juntos.</p>
+          </div>
+
+          <div class="caja" id="caja-ia">
+            <h3>Con Gemini</h3>
+            <div class="fila">
+              <button class="btn btn-sec" id="btn-otra-foto">↻ Otra foto</button>
+            </div>
+            <div class="campo" style="margin-bottom:0">
+              <label for="cambio-foto">¿Querés cambiar algo?</label>
+              <div class="fila">
+                <input type="text" id="cambio-foto" placeholder="Ej.: más luz, sin cuchillo, fondo de parrilla" style="flex:1">
+                <button class="mini-btn" id="btn-cambiar-foto">Cambiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="caja" style="margin-top:12px">
+            <h3>Usar otra foto</h3>
+            <div class="fila">
+              <button class="mini-btn" id="btn-p2-camara">📷 Sacar foto</button>
+              <button class="mini-btn" id="btn-subir">🖼️ Subir del celular</button>
+              <button class="mini-btn" id="btn-galeria">🌳 Fotos de la marca</button>
+              <button class="mini-btn" id="btn-gemini-app">✨ Pedirla en la app de Gemini</button>
+              <input type="file" id="file-foto" accept="image/*" hidden>
+              <input type="file" id="file-camara" accept="image/*" capture="environment" hidden>
+            </div>
+          </div>
+
+          <p class="estado-textos" id="estado-textos"></p>
+
+          <button class="btn btn-pri btn-full" id="btn-a-publicar" style="margin-top:12px" disabled>Usar esta foto →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PASO 3 · PUBLICAR ===================== -->
+    <section class="pantalla" id="p3" hidden>
+      <div class="pub-layout">
+        <div class="preview-col">
+          <div class="stage-area" id="stage-area">
+            <div class="stage-frame" id="stage-frame">
+              <div id="stage"></div>
+            </div>
+          </div>
+          <div class="drag-hint">Arrastrá la foto para acomodar el encuadre</div>
+        </div>
+
+        <div>
+          <div class="ctrl-fila">
+            <div class="seg" id="seg-formato-3">
+              <button data-formato="historia">Historia</button>
+              <button data-formato="feed">Feed</button>
+            </div>
+            <button class="mini-btn" id="btn-volver-foto">← Cambiar foto</button>
+          </div>
+
+          <div class="campo">
+            <span class="etq">Diseño</span>
+            <div class="disenos" id="disenos"></div>
+          </div>
+
+          <div class="aviso error" id="textos-error" hidden></div>
+          <div class="aviso" id="textos-cargando" hidden><span class="spin" style="display:inline-block;width:16px;height:16px;border-width:3px;vertical-align:-3px"></span> Escribiendo los textos…</div>
+
+          <div class="campo">
+            <label for="in-titulo">Título / gancho <small>(corto, va en la imagen)</small></label>
+            <input type="text" id="in-titulo" maxlength="70">
+            <div class="chips" id="chips-titulos" style="margin-top:8px"></div>
+            <div style="margin-top:8px">
+              <span class="etq" style="margin-bottom:4px"><small>Tocá una palabra para destacarla</small></span>
+              <div class="chips" id="chips-palabras"></div>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="in-bajada">Frase chica <small>(opcional)</small></label>
+            <input type="text" id="in-bajada" maxlength="80">
+            <div class="chips" id="chips-bajadas" style="margin-top:8px"></div>
+          </div>
+
+
+          <div class="campo">
+            <label for="in-copy">Texto para la publicación</label>
+            <textarea id="in-copy" class="copy-area"></textarea>
+            <div class="fila" style="justify-content:space-between;margin-top:6px">
+              <button class="mini-btn" id="btn-otra-version">Otra versión</button>
+              <span class="contador" id="contador"></span>
+            </div>
+          </div>
+
+          <div class="campo">
+            <span class="etq">Hashtags <small>(tocá para sacar o poner)</small></span>
+            <div class="chips" id="chips-hashtags"></div>
+            <div class="fila" style="margin-top:8px">
+              <input type="text" id="in-hashtag" placeholder="#OtroHashtag" style="flex:1">
+              <button class="mini-btn" id="btn-hashtag">Sumar</button>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="in-alt">Texto alternativo <small>(SEO: en Instagram › Configuración avanzada › Texto alternativo)</small></label>
+            <div class="fila">
+              <input type="text" id="in-alt" style="flex:1">
+              <button class="mini-btn" id="btn-copiar-alt">Copiar</button>
+            </div>
+          </div>
+
+          <div class="caja">
+            <h3>¿Querés otros textos?</h3>
+            <div class="fila">
+              <button class="mini-btn" id="btn-regenerar">↻ Pedir otros a Gemini</button>
+              <button class="mini-btn" id="btn-textos-app">✨ Usar la app de Gemini</button>
+            </div>
+          </div>
+          <button class="btn btn-sec btn-full" data-nueva style="margin-top:16px">＋ Hacer otra publicación</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de acciones del paso 3 -->
+  <div class="acciones" id="acciones" hidden>
+    <button class="btn btn-sec" id="btn-copiar">Copiar texto</button>
+    <button class="btn btn-pri" id="btn-descargar"><span id="lbl-descargar">Descargar imagen</span></button>
+  </div>
+
+  <!-- ===================== MODAL CONFIGURACIÓN ===================== -->
+  <div class="modal" id="modal-config" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>Configurar Gemini</h2><button class="cerrar" data-cerrar>×</button></div>
+      <p class="sub">La app de Gemini del celular no deja que otras apps usen su sesión. Por eso hay dos formas de usar tu cuenta:</p>
+      <div class="caja" style="margin-bottom:10px">
+        <b>Sin clave:</b> la app te arma el pedido, abre Gemini con tu sesión y después subís la foto. No hay que configurar nada.
+        <button class="btn btn-sec btn-full" data-cerrar style="margin-top:10px">Seguir sin clave</button>
+      </div>
+      <p class="sub" style="margin-bottom:0"><b>Con clave (todo automático, adentro de la app):</b> se hace una sola vez con tu misma cuenta de Google y queda guardada solo en este celular.</p>
+      <ol class="pasos-ayuda">
+        <li>Entrá a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google (la misma de Gemini).</li>
+        <li>Tocá <b>Create API key</b> (Crear clave). Si te pide un proyecto, elegí <b>Crear proyecto</b>, ponele un nombre (ej.: Buena Madera) y seleccionalo. No hace falta cargar tarjeta.</li>
+        <li>Copiá la clave (empieza con <b>AIza…</b>).</li>
+        <li>Pegala acá abajo y tocá <b>Guardar y probar</b>. El botón de arriba va a decir <b>Conectado a IA</b>.</li>
+      </ol>
+      <div class="campo">
+        <label for="in-clave">Tu clave de Gemini</label>
+        <input type="password" id="in-clave" placeholder="AIza…" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="fila">
+        <button class="btn btn-pri" id="btn-guardar-clave">Guardar y probar</button>
+        <button class="btn btn-sec" id="btn-borrar-clave">Borrar</button>
+      </div>
+      <div class="aviso" id="config-estado" hidden></div>
+      <div class="caja" id="config-fotos" hidden style="margin-top:10px;font-size:13.5px">
+        <b>Fotos:</b> se piden en la app de Gemini porque tu clave no tiene cuota gratis para fotos. Los textos sí se generan con la clave.
+        <button class="btn-link" id="btn-reprobar-fotos" style="display:block">Volver a probar fotos con la clave</button>
+      </div>
+
+      <details class="extra" id="config-modelos">
+        <summary>Modelos (avanzado)</summary>
+        <div class="campo">
+          <label for="sel-texto">Para los textos</label>
+          <select id="sel-texto"></select>
+        </div>
+        <div class="campo">
+          <label for="sel-imagen">Para las fotos</label>
+          <select id="sel-imagen"></select>
+        </div>
+        <p class="sub">Se eligen solos al guardar la clave. Cambialos solo si alguno falla.</p>
+      </details>
+      <p class="sub" style="margin-top:10px">Si se termina la cuota gratis de fotos, igual podés usar <b>“Pedirla en la app de Gemini”</b>: te copia el pedido y abre Gemini con tu sesión.</p>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL GALERÍA ===================== -->
+  <div class="modal" id="modal-galeria" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>Fotos de la marca</h2><button class="cerrar" data-cerrar>×</button></div>
+      <div class="galeria" id="galeria"></div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL APP GEMINI (FOTO) ===================== -->
+  <div class="modal" id="modal-gemini-foto" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>Pedirla en Gemini</h2><button class="cerrar" data-cerrar>×</button></div>
+      <ol class="pasos-ayuda">
+        <li>Tocá <b>Enviar a Gemini</b> y elegí <b>Gemini</b> (o se abre gemini.google.com con el pedido copiado: pegalo).</li>
+        <li>Si querés, sumá en Gemini una foto de referencia de la pieza.</li>
+        <li>Descargá la foto que te guste y volvé acá.</li>
+        <li>Tocá <b>Subir la foto</b>.</li>
+      </ol>
+      <div class="prompt-box" id="prompt-foto"></div>
+      <div class="fila" style="margin-top:12px">
+        <button class="btn btn-pri" id="btn-copiar-abrir-foto">Enviar a Gemini</button>
+        <button class="btn btn-sec" id="btn-subir-desde-gemini">Subir la foto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL RETOQUE EN LA APP GEMINI ===================== -->
+  <div class="modal" id="modal-retoque" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>Retocar en Gemini</h2><button class="cerrar" data-cerrar>×</button></div>
+      <div class="ref-box" style="margin-bottom:8px"><img id="retoque-img" alt=""><b id="retoque-estilo"></b></div>
+      <ol class="pasos-ayuda">
+        <li>Tocá <b>Enviar a Gemini</b> y elegí <b>Gemini</b> en la lista. Va la foto con el pedido (el pedido también queda copiado: si no aparece, mantené apretado y <b>Pegar</b>).</li>
+        <li>Cuando Gemini la devuelva, guardala (⋮ › Descargar).</li>
+        <li>Volvé acá y tocá <b>Subir la foto retocada</b>.</li>
+      </ol>
+      <div class="prompt-box" id="prompt-retoque"></div>
+      <div class="fila" style="margin-top:12px">
+        <button class="btn btn-pri" id="btn-enviar-retoque">Enviar a Gemini</button>
+        <button class="btn btn-sec" id="btn-subir-retocada">Subir la foto retocada</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL APP GEMINI (TEXTOS) ===================== -->
+  <div class="modal" id="modal-gemini-textos" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><h2>Textos con la app de Gemini</h2><button class="cerrar" data-cerrar>×</button></div>
+      <ol class="pasos-ayuda">
+        <li>Tocá <b>Enviar a Gemini</b> y elegí <b>Gemini</b> (si el pedido no aparece, pegalo: ya está copiado).</li>
+        <li>Copiá <b>toda</b> la respuesta de Gemini.</li>
+        <li>Pegala abajo y tocá <b>Usar estos textos</b>.</li>
+      </ol>
+      <button class="btn btn-pri btn-full" id="btn-copiar-abrir-textos">Enviar a Gemini</button>
+      <div class="campo">
+        <label for="in-respuesta">Respuesta de Gemini</label>
+        <textarea id="in-respuesta" rows="6" placeholder="Pegá acá lo que respondió Gemini"></textarea>
+      </div>
+      <button class="btn btn-sec btn-full" id="btn-usar-respuesta">Usar estos textos</button>
+    </div>
+  </div>
+
+  <!-- ===================== CÁMARA ===================== -->
+  <div class="camara" id="modal-camara" hidden>
+    <div class="seg" id="seg-formato-cam">
+      <button data-formato="historia">Historia 9:16</button>
+      <button data-formato="feed">Feed 3:4</button>
+    </div>
+    <div class="cam-visor" id="cam-visor">
+      <video id="cam-video" playsinline muted autoplay></video>
+      <div class="tercios"></div>
+    </div>
+    <div class="cam-barra">
+      <button class="cam-btn" id="cam-cancelar">Cancelar</button>
+      <button class="cam-disparo" id="cam-disparo" aria-label="Sacar foto"></button>
+      <button class="cam-btn" id="cam-girar">↺ Girar</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =====================================================================
+    // DATOS DE LA MARCA (marca.js)
+    // =====================================================================
+    const MARCA = window.BM_MARCA;
+    const TEMAS = window.BM_TEMAS || [];
+    const OBJETIVOS = window.BM_OBJETIVOS || [];
+    const MADERAS = window.BM_MADERAS || [];
+    const PRODUCTOS = window.BM_PRODUCTOS || [];
+    const ESTILO = window.BM_ESTILO_FOTO;
+    const FOTOS = window.BM_FOTOS || [];
+
+    const DISENOS = [
+      { id: 'chocolate', label: 'Chocolate', espacio: 'centro' },
+      { id: 'negro',     label: 'Negro',     espacio: 'abajo' },
+      { id: 'sello',     label: 'Sello',     espacio: 'centro' },
+      { id: 'limpia',    label: 'Limpia',    espacio: 'abajo' }
+    ];
+
+    // =====================================================================
+    // UTILIDADES
+    // =====================================================================
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    let toastTimer;
+    function toast(msg, ms = 2600) {
+      const t = $('toast');
+      t.textContent = msg; t.classList.add('ver');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('ver'), ms);
+    }
+
+    async function copiar(texto) {
+      try { await navigator.clipboard.writeText(texto); return true; }
+      catch {
+        const ta = document.createElement('textarea');
+        ta.value = texto; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch {}
+        ta.remove(); return ok;
+      }
+    }
+
+    // Reduce una imagen (File, Blob o URL) a JPEG con lado mayor "max"
+    async function reducirImagen(src, max = 1440, calidad = 0.9) {
+      let url = src, revocar = false;
+      if (src instanceof Blob) { url = URL.createObjectURL(src); revocar = true; }
+      const img = await new Promise((res, rej) => {
+        const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url;
+      });
+      const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      if (revocar) URL.revokeObjectURL(url);
+      return c.toDataURL('image/jpeg', calidad);
+    }
+
+    function partesDataURL(dataUrl) {
+      const m = /^data:([^;]+);base64,(.*)$/.exec(dataUrl || '');
+      return m ? { mimeType: m[1], data: m[2] } : null;
+    }
+
+    // ---- Guardado del borrador: textos en localStorage, fotos en IndexedDB ----
+    const LS_BORRADOR = 'bm_borrador_v1';
+    const LS_CLAVE = 'bm_gemini_clave_v1';
+    const LS_MODELOS = 'bm_gemini_modelos_v1';
+
+    function idb() {
+      return new Promise((res, rej) => {
+        const r = indexedDB.open('bm-redes', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    }
+    async function idbSet(k, v) {
+      try {
+        const db = await idb();
+        await new Promise((res, rej) => { const tx = db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+      } catch (e) { console.warn('idb', e); }
+    }
+    async function idbGet(k) {
+      try {
+        const db = await idb();
+        return await new Promise((res, rej) => { const tx = db.transaction('kv', 'readonly'); const r = tx.objectStore('kv').get(k); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+      } catch { return null; }
+    }
+
+    // =====================================================================
+    // ESTADO
+    // =====================================================================
+    const ESTADO_INICIAL = () => ({
+      paso: 1,
+      tema: TEMAS[0]?.id || 'otro',
+      ideaFoto: '', historia: '', dato: '',
+      productos: [], maderas: [],
+      objetivo: TEMAS[0]?.objetivo || 'vender',
+      formato: 'historia',
+      diseno: 'chocolate',
+      encuadre: { x: 50, y: 50 },
+      titulos: [], titulo: '',
+      bajadas: [], bajada: '',
+      copys: [], copyIdx: 0, copy: '',
+      hashtags: [], alt: '',
+      mostrarUsuario: true,
+      usoPropia: 'tal-cual',
+      retoque: 'luz',
+      textosListos: false
+    });
+    let S = ESTADO_INICIAL();
+    let foto = null;       // dataURL o ruta de la foto elegida
+    let fotoRef = null;    // dataURL de la foto de referencia
+    let historial = [];    // fotos generadas en esta sesión (dataURL)
+
+    function guardar() {
+      try { localStorage.setItem(LS_BORRADOR, JSON.stringify(S)); } catch {}
+    }
+    async function guardarFoto() { await idbSet('foto', foto); }
+
+    // =====================================================================
+    // GEMINI (API)
+    // =====================================================================
+    const API = 'https://generativelanguage.googleapis.com/v1beta';
+    const clave = () => localStorage.getItem(LS_CLAVE) || '';
+    // Si la clave no tiene cuota de fotos (lo común en el plan gratis), las fotos van por la app de Gemini.
+    // 'siempre' = la cuota de fotos es 0 · fecha = se agotó solo por hoy.
+    const LS_FOTOS_APP = 'bm_fotos_por_app_v1';
+    const hoy = () => new Date().toISOString().slice(0, 10);
+    const fotosPorApp = () => { const v = localStorage.getItem(LS_FOTOS_APP); return v === 'siempre' || v === hoy(); };
+    const fotosConClave = () => !!clave() && !fotosPorApp();
+    let ultimoModalFoto = 'modal-gemini-foto';
+    const MODELOS_DEF = { texto: 'gemini-flash-latest', imagen: 'gemini-2.5-flash-image' };
+    function modelos() {
+      try { return { ...MODELOS_DEF, ...JSON.parse(localStorage.getItem(LS_MODELOS) || '{}') }; }
+      catch { return { ...MODELOS_DEF }; }
+    }
+
+    class ErrorGemini extends Error {
+      constructor(msg, status, detalle) { super(msg); this.status = status; this.detalle = detalle; }
+    }
+
+    function mensajeError(status, j) {
+      const m = (j && j.error && j.error.message) || '';
+      if (status === 400 && /API key/i.test(m)) return 'La clave de Gemini no es válida. Revisala en “Conectado a IA” (arriba a la derecha).';
+      if (status === 403) return 'Tu clave no tiene permiso para este modelo. Revisala en “Conectado a IA”.';
+      if (status === 404) return 'Ese modelo de Gemini no está disponible para tu cuenta. Tocá “Conectado a IA” (arriba) y volvé a tocar “Guardar y probar”.';
+      if (status === 429) return 'Se terminó por ahora la cuota gratis de Gemini. Probá en un rato o usá “Pedirla en la app de Gemini”.';
+      if (status >= 500) return 'Gemini está saturado en este momento. Probá de nuevo en unos segundos.';
+      return 'Gemini respondió con un error' + (m ? ': ' + m : '.');
+    }
+
+    async function gemini(modelo, cuerpo) {
+      let r;
+      try {
+        r = await fetch(`${API}/models/${encodeURIComponent(modelo)}:generateContent`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave() },
+          body: JSON.stringify(cuerpo)
+        });
+      } catch { throw new ErrorGemini('No hay conexión con Gemini. Revisá internet.', 0); }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new ErrorGemini(mensajeError(r.status, j), r.status, j?.error?.message || '');
+      return j;
+    }
+
+    // Busca los modelos disponibles para la clave y elige los mejores
+    async function detectarModelos() {
+      const r = await fetch(`${API}/models?pageSize=1000`, { headers: { 'x-goog-api-key': clave() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new ErrorGemini(mensajeError(r.status, j), r.status);
+      const lista = (j.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''))
+        .filter(n => n.startsWith('gemini'));
+      const version = (n) => { const v = /gemini-(\d+(?:\.\d+)?)/.exec(n); return v ? parseFloat(v[1]) : 0; };
+      const imagen = lista.filter(n => /image/.test(n));
+      const texto = lista.filter(n => !/image|tts|audio|live|embedding|robotics|computer|native|learnlm|gemma/.test(n));
+
+      const puntajeImg = n => version(n) * 10 + (/flash/.test(n) ? 5 : 0) - (/preview|exp/.test(n) ? 1 : 0);
+      const puntajeTxt = n => (n === 'gemini-flash-latest' ? 1000 : 0) + version(n) * 10 + (/flash/.test(n) ? 5 : 0)
+        - (/lite/.test(n) ? 3 : 0) - (/preview|exp/.test(n) ? 1 : 0) - (/-\d{3}$|-\d{2}-\d{2}/.test(n) ? 0.5 : 0);
+      imagen.sort((a, b) => puntajeImg(b) - puntajeImg(a));
+      texto.sort((a, b) => puntajeTxt(b) - puntajeTxt(a));
+      return { imagen, texto };
+    }
+
+    function textoDeRespuesta(j) {
+      const partes = j?.candidates?.[0]?.content?.parts || [];
+      return partes.filter(p => p.text && !p.thought).map(p => p.text).join('');
+    }
+
+    function parsearJSON(txt) {
+      const limpio = String(txt || '').replace(/```(?:json)?/gi, '');
+      const i = limpio.indexOf('{'), f = limpio.lastIndexOf('}');
+      if (i < 0 || f < i) throw new Error('sin JSON');
+      return JSON.parse(limpio.slice(i, f + 1));
+    }
+
+    // =====================================================================
+    // PEDIDOS (PROMPTS)
+    // =====================================================================
+    const temaActual = () => TEMAS.find(t => t.id === S.tema) || TEMAS[0];
+    const sel = (lista, ids) => lista.filter(x => ids.includes(x.id));
+
+    function pedidoFoto(cambio) {
+      const prods = sel(PRODUCTOS, S.productos).map(p => p.desc).join(' ');
+      const mads = sel(MADERAS, S.maderas).map(m => `${m.label}: ${m.desc}`).join(' ');
+      const dis = DISENOS.find(d => d.id === S.diseno) || DISENOS[0];
+      const ratio = S.formato === 'feed' ? '3:4 vertical' : '9:16 vertical';
+      return [
+        `Creá una fotografía ${ratio} para Instagram de Buena Madera, un taller artesanal argentino de tablas de madera.`,
+        `Escena: ${S.ideaFoto || temaActual().ejemploFoto}.`,
+        prods ? `Pieza: ${prods}` : '',
+        mads ? `Maderas: ${mads}` : '',
+        fotoRef ? 'Usá la foto adjunta como referencia exacta de la pieza real: respetá su forma, sus maderas y sus vetas.' : '',
+        cambio ? `Cambio pedido: ${cambio}.` : '',
+        '',
+        `Style: ${ESTILO.base}`,
+        ESTILO.espacio[dis.espacio] || '',
+        ESTILO.evitar
+      ].filter(x => x !== '').join('\n');
+    }
+
+    function sistemaTextos() {
+      return [
+        `Sos el redactor de redes sociales de ${MARCA.nombre} (${MARCA.usuario}), un taller artesanal de tablas de madera en ${MARCA.ubicacion}. Lema: "${MARCA.lema}".`,
+        'Voz de la marca:', ...MARCA.voz.map(v => '- ' + v),
+        'Frases propias (inspirate, no las repitas siempre):', ...MARCA.frases.map(v => '- ' + v),
+        'Datos reales que podés usar:', ...MARCA.datos.map(v => '- ' + v),
+        'Palabras clave SEO prioritarias: ' + MARCA.palabrasClave.join(', ') + '.',
+        'Cierres posibles: ' + MARCA.cierres.join(' | ')
+      ].join('\n');
+    }
+
+    function pedidoTextos() {
+      const t = temaActual();
+      const obj = OBJETIVOS.find(o => o.id === S.objetivo);
+      const prods = sel(PRODUCTOS, S.productos).map(p => `${p.label} (${p.desc})`).join('; ');
+      const mads = sel(MADERAS, S.maderas).map(m => `${m.label} (${m.desc})`).join('; ');
+      return [
+        `Necesito los textos para una publicación de Instagram (${S.formato === 'feed' ? 'post de feed' : 'historia'}).`,
+        `Tema: ${t.label}.`,
+        `Objetivo: ${obj ? obj.label : S.objetivo}.`,
+        `Qué se ve en la foto: ${S.ideaFoto || '(sin detalle)'}.`,
+        `Qué queremos contar: ${S.historia || '(sin detalle)'}.`,
+        prods ? `Pieza: ${prods}.` : '',
+        mads ? `Maderas: ${mads}.` : '',
+        S.dato ? `Dato a incluir tal cual (no lo cambies): ${S.dato}.` : '',
+        '',
+        'Devolvé:',
+        '- titulos: 3 ganchos distintos para poner SOBRE la imagen. Máximo 6 palabras (ideal 3 a 5). Que frenen el scroll. Marcá con **dobles asteriscos** 1 o 2 palabras para destacar. Sin emojis, sin hashtags, sin punto final.',
+        '- bajadas: 3 frases muy cortas (máximo 7 palabras) que acompañan al título en la imagen, con un dato concreto (madera, técnica, beneficio). Sin emojis.',
+        '- copys: 3 versiones del texto de la publicación, distintas entre sí (una emocional, una informativa, una directa). Entre 250 y 600 caracteres cada una. La primera línea es un gancho que incluye de forma natural una palabra clave SEO. Párrafos cortos separados por una línea en blanco. Terminá con un llamado a la acción acorde al objetivo. No pongas hashtags dentro del texto.',
+        `- hashtags: entre 8 y 12 hashtags en español, mezclando de nicho y amplios. No incluyas ${MARCA.hashtagsFijos.join(' ni ')} (ya van siempre). Podés elegir de: ${MARCA.hashtagsSugeridos.join(' ')}.`,
+        '- alt: texto alternativo de la imagen para accesibilidad y SEO (máximo 120 caracteres), describiendo la foto con palabras clave.'
+      ].filter(x => x !== '').join('\n');
+    }
+
+    // Si hay foto propia, se le muestra a Gemini para que los textos y el alt hablen de lo que se ve
+    async function partesTextos() {
+      const partes = [];
+      const img = fotoRef || null;
+      if (img) {
+        partes.push({ inlineData: partesDataURL(await reducirImagen(img, 768, 0.85)) });
+        partes.push({ text: pedidoTextos() + '\n\nAdjunto la foto que se va a publicar: usá lo que se ve en ella (sobre todo en el alt).' });
+      } else partes.push({ text: pedidoTextos() });
+      return partes;
+    }
+
+    const ESQUEMA_TEXTOS = {
+      type: 'OBJECT',
+      properties: {
+        titulos:  { type: 'ARRAY', items: { type: 'STRING' } },
+        bajadas:  { type: 'ARRAY', items: { type: 'STRING' } },
+        copys:    { type: 'ARRAY', items: { type: 'STRING' } },
+        hashtags: { type: 'ARRAY', items: { type: 'STRING' } },
+        alt:      { type: 'STRING' }
+      },
+      required: ['titulos', 'bajadas', 'copys', 'hashtags', 'alt']
+    };
+
+    // =====================================================================
+    // GENERACIÓN
+    // =====================================================================
+    let generandoFoto = false, generandoTextos = false;
+
+    async function generarFoto({ cambio = '', base = null, pedido = '' } = {}) {
+      ultimoModalFoto = pedido ? 'modal-retoque' : 'modal-gemini-foto';
+      if (!fotosConClave()) { abrirModal(ultimoModalFoto); return; }
+      generandoFoto = true; pintarPaso2();
+      $('foto-cargando-txt').innerHTML = (pedido ? 'Retocando tu foto…' : cambio ? 'Aplicando el cambio…' : 'Gemini está creando la foto…') + '<br><small>Puede tardar hasta 30 segundos</small>';
+      $('foto-error').hidden = true;
+      try {
+        const partes = [];
+        if (base) {
+          partes.push({ inlineData: partesDataURL(base) });
+          partes.push({ text: pedido || `Editá esta foto: ${cambio}. Mantené el mismo estilo, la misma luz y que siga siendo fotorrealista. ${ESTILO.evitar}` });
+        } else {
+          if (fotoRef) partes.push({ inlineData: partesDataURL(await reducirImagen(fotoRef, 1024, 0.88)) });
+          partes.push({ text: pedidoFoto(cambio) });
+        }
+        const cuerpo = {
+          contents: [{ role: 'user', parts: partes }],
+          generationConfig: { responseModalities: ['TEXT', 'IMAGE'], imageConfig: { aspectRatio: S.formato === 'feed' ? '3:4' : '9:16' } }
+        };
+        let j;
+        try { j = await gemini(modelos().imagen, cuerpo); }
+        catch (e) {
+          // Algunos modelos no aceptan imageConfig: se reintenta sin él
+          if (e.status === 400 && /imageConfig|aspect/i.test(e.detalle || '')) {
+            delete cuerpo.generationConfig.imageConfig;
+            j = await gemini(modelos().imagen, cuerpo);
+          } else throw e;
+        }
+        const partesResp = j?.candidates?.[0]?.content?.parts || [];
+        const img = partesResp.find(p => p.inlineData || p.inline_data);
+        if (!img) {
+          const motivo = j?.candidates?.[0]?.finishReason || j?.promptFeedback?.blockReason || '';
+          const txt = textoDeRespuesta(j);
+          throw new ErrorGemini('Gemini no devolvió una foto' + (motivo ? ` (${motivo})` : '') + '. Probá describirla de otra forma.' + (txt ? ` Gemini dijo: “${txt.slice(0, 160)}”` : ''), 0);
+        }
+        const d = img.inlineData || img.inline_data;
+        const url = `data:${d.mimeType || d.mime_type || 'image/png'};base64,${d.data}`;
+        // Se pasa a JPEG para que pese menos y se guarde bien
+        const final = await reducirImagen(url, 1600, 0.92);
+        historial.unshift(final); historial = historial.slice(0, 8);
+        ponerFoto(final);
+      } catch (e) {
+        console.error(e);
+        let msg = e.message || 'No se pudo generar la foto.';
+        if (e.status === 429) {
+          const cero = /limit:\s*0\b/i.test(e.detalle || '');
+          localStorage.setItem(LS_FOTOS_APP, cero ? 'siempre' : hoy());
+          msg = cero
+            ? 'Tu clave no tiene cuota gratis para fotos (los textos sí funcionan). Desde ahora las fotos se piden en la app de Gemini, con tu cuenta.'
+            : 'Se terminó por hoy la cuota gratis de fotos de tu clave. Hasta mañana, las fotos se piden en la app de Gemini.';
+        }
+        $('foto-error').innerHTML = esc(msg) +
+          `<button class="btn btn-pri btn-full" data-ir-app="${ultimoModalFoto}" style="margin-top:10px">✨ ${ultimoModalFoto === 'modal-retoque' ? 'Retocarla' : 'Pedirla'} en la app de Gemini</button>`;
+        $('foto-error').hidden = false;
+      } finally {
+        generandoFoto = false; pintarPaso2();
+      }
+    }
+
+    async function generarTextos() {
+      if (!clave()) { abrirModal('modal-gemini-textos'); return; }
+      generandoTextos = true; pintarEstadoTextos();
+      $('textos-error').hidden = true;
+      try {
+        const j = await gemini(modelos().texto, {
+          systemInstruction: { parts: [{ text: sistemaTextos() }] },
+          contents: [{ role: 'user', parts: await partesTextos() }],
+          generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA_TEXTOS, temperature: 1 }
+        });
+        aplicarTextos(parsearJSON(textoDeRespuesta(j)));
+      } catch (e) {
+        console.error(e);
+        $('textos-error').textContent = (e instanceof SyntaxError || e.message === 'sin JSON')
+          ? 'Gemini respondió en un formato raro. Tocá “Pedir otros a Gemini”.'
+          : (e.message || 'No se pudieron generar los textos.');
+        $('textos-error').hidden = false;
+      } finally {
+        generandoTextos = false; pintarEstadoTextos();
+      }
+    }
+
+    function normalizarHashtag(h) {
+      const t = String(h || '').trim().replace(/^#+/, '').replace(/[\s.,;]+/g, '');
+      return t ? '#' + t : '';
+    }
+
+    function aplicarTextos(r) {
+      const lista = (x) => (Array.isArray(x) ? x : (x ? [x] : [])).map(s => String(s).trim()).filter(Boolean);
+      S.titulos = lista(r.titulos).map(t => t.replace(/[.。]+$/, ''));
+      S.bajadas = lista(r.bajadas);
+      S.copys = lista(r.copys);
+      S.alt = String(r.alt || '').trim();
+      S.titulo = S.titulos[0] || S.titulo;
+      S.bajada = S.bajadas[0] || '';
+      S.copyIdx = 0; S.copy = S.copys[0] || S.copy;
+      const fijos = MARCA.hashtagsFijos.map(normalizarHashtag);
+      const vistos = new Set(fijos.map(h => h.toLowerCase()));
+      const extra = lista(r.hashtags).map(normalizarHashtag).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
+      S.hashtags = [...fijos, ...extra].map(t => ({ t, on: true }));
+      S.textosListos = true;
+      guardar();
+      pintarEstadoTextos();
+      if (S.paso === 3) pintarPaso3();
+    }
+
+    // =====================================================================
+    // FOTO ELEGIDA
+    // =====================================================================
+    function ponerFoto(src) {
+      foto = src;
+      S.encuadre = { x: 50, y: 50 };
+      guardar(); guardarFoto();
+      pintarPaso2();
+      if (S.paso === 3) pintarStage();
+    }
+
+    async function fotoComoDataURL() {
+      if (!foto) return null;
+      if (foto.startsWith('data:')) return foto;
+      const b = await (await fetch(foto)).blob();
+      return await reducirImagen(b, 1600, 0.92);
+    }
+
+    // =====================================================================
+    // CÁMARA (adentro de la app, con el recuadro del formato elegido)
+    // =====================================================================
+    let camStream = null, camFrente = 'environment', destinoCamara = 'p1', destinoArchivo = 'p2';
+
+    async function abrirCamara(destino) {
+      destinoCamara = destino;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('file-camara').click(); return; }
+      $('modal-camara').hidden = false; pintarFormato();
+      try { await iniciarCamara(); }
+      catch (e) {
+        console.warn(e); cerrarCamara();
+        // Sin permiso o sin https: se usa la cámara del celular y después se recorta
+        $('file-camara').click();
+      }
+    }
+    async function iniciarCamara() {
+      pararCamara();
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: camFrente }, width: { ideal: 3840 }, height: { ideal: 2160 } }
+        });
+      } catch {
+        // Algunos celulares rechazan la resolución pedida: se reintenta con lo básico
+        await sleep(300);
+        camStream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: camFrente } });
+      }
+      const v = $('cam-video');
+      v.srcObject = camStream;
+      v.style.transform = camFrente === 'user' ? 'scaleX(-1)' : '';
+      await v.play().catch(() => {});
+    }
+    function pararCamara() { if (camStream) camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+    function cerrarCamara() { pararCamara(); $('cam-video').srcObject = null; $('modal-camara').hidden = true; }
+
+    // Recorte "cover": lo mismo que se ve en el visor
+    function recorte(w, h, r) {
+      if (w / h > r) { const sw = h * r; return { sx: (w - sw) / 2, sy: 0, sw, sh: h }; }
+      const sh = w / r; return { sx: 0, sy: (h - sh) / 2, sw: w, sh };
+    }
+    function dibujar(fuente, w, h, r, espejo) {
+      const { sx, sy, sw, sh } = recorte(w, h, r);
+      const k = Math.min(1, 1920 / sh);
+      const c = document.createElement('canvas');
+      c.width = Math.round(sw * k); c.height = Math.round(sh * k);
+      const ctx = c.getContext('2d');
+      if (espejo) { ctx.translate(c.width, 0); ctx.scale(-1, 1); }
+      ctx.drawImage(fuente, sx, sy, sw, sh, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.92);
+    }
+    function disparar() {
+      const v = $('cam-video');
+      if (!camStream || v.videoWidth < 100 || v.videoHeight < 100) { toast('La cámara todavía no arrancó'); return; }
+      const r = S.formato === 'feed' ? 3 / 4 : 9 / 16;
+      const url = dibujar(v, v.videoWidth, v.videoHeight, r, camFrente === 'user');
+      cerrarCamara();
+      recibirFotoPropia(url);
+    }
+    async function recortarProporcion(src, r) {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+      return dibujar(img, img.naturalWidth, img.naturalHeight, r, false);
+    }
+    function recibirFotoPropia(url) {
+      if (destinoCamara === 'p2') { ponerFoto(url); toast('Foto lista'); return; }
+      fotoRef = url; S.usoPropia = 'tal-cual';
+      idbSet('ref', fotoRef); guardar(); pintarPaso1();
+      toast('Foto lista');
+    }
+
+    // =====================================================================
+    // RETOQUE DE FOTOS PROPIAS
+    // =====================================================================
+    const RETOQUES = window.BM_RETOQUES || [];
+    const retoqueActual = () => RETOQUES.find(x => x.id === S.retoque) || RETOQUES[0];
+
+    function pedidoRetoque() {
+      const r = retoqueActual();
+      const ratio = S.formato === 'feed' ? 'vertical 3:4' : 'vertical 9:16';
+      return [`Retocá esta foto para el Instagram de Buena Madera, un taller artesanal argentino de tablas de madera.`,
+        r.pedido, window.BM_RETOQUE_REGLA, `Formato ${ratio}.`].join('\n');
+    }
+
+    function chipsRetoque() {
+      return RETOQUES.map(x => `<button class="chip ${x.id === S.retoque ? 'activo' : ''}" data-ret="${x.id}">${esc(x.label)}</button>`).join('');
+    }
+
+    // Con clave: se retoca adentro. Sin clave: se manda a la app de Gemini.
+    async function retocar() {
+      const base = await fotoComoDataURL();
+      if (!base) { toast('Primero elegí una foto'); return; }
+      ultimoModalFoto = 'modal-retoque';
+      if (fotosConClave()) generarFoto({ base: await reducirImagen(base, 1600, 0.9), pedido: pedidoRetoque() });
+      else abrirModal('modal-retoque');
+    }
+
+    // Envía a la app de Gemini con la hoja de Compartir del celular (foto + pedido).
+    // El pedido siempre queda copiado, por si la app no recibe el texto.
+    // En la PC: descarga la foto y abre gemini.google.com.
+    let archivoEnvio = null;
+    async function prepararArchivo(dataUrl) {
+      archivoEnvio = null;
+      if (!dataUrl) return;
+      const blob = await (await fetch(dataUrl)).blob();
+      archivoEnvio = new File([blob], 'buena-madera-foto.jpg', { type: blob.type || 'image/jpeg' });
+    }
+    async function enviarAGemini(texto, conFoto) {
+      await copiar(texto);
+      const esMovilAhora = matchMedia('(pointer: coarse)').matches;
+      if (esMovilAhora && navigator.share) {
+        const datos = { text: texto };
+        if (conFoto && archivoEnvio && navigator.canShare && navigator.canShare({ files: [archivoEnvio] })) datos.files = [archivoEnvio];
+        try { await navigator.share(datos); toast('Elegí Gemini · el pedido también está copiado'); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      if (conFoto && archivoEnvio) {
+        const url = URL.createObjectURL(archivoEnvio);
+        const a = document.createElement('a'); a.href = url; a.download = archivoEnvio.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        toast('Foto descargada y pedido copiado · subí la foto en Gemini y pegá el pedido', 4500);
+      } else toast('Pedido copiado · pegalo en Gemini');
+      setTimeout(() => window.open('https://gemini.google.com/app', '_blank'), 500);
+    }
+
+    // =====================================================================
+    // NAVEGACIÓN
+    // =====================================================================
+    function irA(paso) {
+      S.paso = paso; guardar();
+      ['p1', 'p2', 'p3'].forEach((id, i) => { $(id).hidden = i + 1 !== paso; });
+      document.querySelectorAll('#pasos button').forEach(b => {
+        const n = +b.dataset.paso;
+        b.classList.toggle('activo', n === paso);
+      });
+      $('acciones').hidden = paso !== 3;
+      if (paso === 2) pintarPaso2();
+      if (paso === 3) pintarPaso3();
+      window.scrollTo({ top: 0 });
+    }
+
+    // =====================================================================
+    // PASO 1
+    // =====================================================================
+    function pintarPaso1() {
+      const t = temaActual();
+      $('temas').innerHTML = TEMAS.map(x =>
+        `<button class="tema ${x.id === S.tema ? 'activo' : ''}" data-tema="${x.id}"><span>${x.icono}</span>${esc(x.label)}</button>`).join('');
+      $('idea-foto').placeholder = 'Ej.: ' + t.ejemploFoto;
+      $('idea-historia').placeholder = 'Ej.: ' + t.ejemploHistoria;
+      $('idea-foto').value = S.ideaFoto;
+      $('idea-historia').value = S.historia;
+      $('idea-dato').value = S.dato;
+      $('chips-productos').innerHTML = PRODUCTOS.map(p => `<button class="chip ${S.productos.includes(p.id) ? 'activo' : ''}" data-prod="${p.id}">${esc(p.label)}</button>`).join('');
+      $('chips-maderas').innerHTML = MADERAS.map(m => `<button class="chip ${S.maderas.includes(m.id) ? 'activo' : ''}" data-mad="${m.id}">${esc(m.label)}</button>`).join('');
+      $('chips-objetivo').innerHTML = OBJETIVOS.map(o => `<button class="chip ${S.objetivo === o.id ? 'activo' : ''}" data-obj="${o.id}">${esc(o.label)}</button>`).join('');
+      pintarFormato();
+      $('aviso-sin-clave').hidden = !!clave();
+      $('btn-generar').textContent = clave() ? 'Generar foto y textos →' : 'Seguir →';
+      $('propia-box').hidden = !fotoRef; if (fotoRef) $('ref-img').src = fotoRef;
+      document.querySelectorAll('[data-uso]').forEach(b => b.classList.toggle('activo', b.dataset.uso === S.usoPropia));
+      $('uso-ayuda').textContent = S.usoPropia === 'tal-cual'
+        ? 'Se publica tu foto como está.'
+        : 'La pieza queda igual; la IA cambia la luz, el color y, si querés, el lugar. Elegí el estilo:';
+      $('chips-retoque-1').hidden = !fotoRef || S.usoPropia !== 'retocar';
+      $('chips-retoque-1').innerHTML = chipsRetoque();
+      if (fotoRef) $('btn-generar').textContent = S.usoPropia === 'retocar' ? 'Retocar mi foto →'
+        : (clave() ? 'Usar mi foto y generar textos →' : 'Seguir →');
+    }
+
+    function pintarFormato() {
+      document.querySelectorAll('[data-formato]').forEach(b => b.classList.toggle('activo', b.dataset.formato === S.formato));
+      $('foto-box').classList.toggle('feed', S.formato === 'feed');
+      $('cam-visor').style.setProperty('--ar', S.formato === 'feed' ? '3 / 4' : '9 / 16');
+      $('cam-visor').style.setProperty('--r', S.formato === 'feed' ? 0.75 : 0.5625);
+    }
+
+    function toggle(arr, v) { const i = arr.indexOf(v); i >= 0 ? arr.splice(i, 1) : arr.push(v); }
+
+    // =====================================================================
+    // PASO 2
+    // =====================================================================
+    function pintarPaso2() {
+      const conClave = fotosConClave();
+      $('foto-img').hidden = !foto;
+      if (foto && $('foto-img').getAttribute('src') !== foto) $('foto-img').src = foto;
+      $('foto-vacio').hidden = !!foto || generandoFoto;
+      $('foto-vacio').innerHTML = conClave ? 'Todavía no hay foto.' : 'Pedí la foto en la app de Gemini,<br>subí una del celular<br>o elegí una de la marca.';
+      $('foto-cargando').hidden = !generandoFoto;
+      $('caja-ia').hidden = !conClave;
+      $('caja-retoque').hidden = !foto;
+      $('chips-retoque-2').innerHTML = chipsRetoque();
+      $('btn-retocar').disabled = generandoFoto;
+      $('btn-retocar').textContent = conClave ? 'Retocar' : '✨ Retocar en la app de Gemini';
+      $('nota-retoque').hidden = conClave;
+      $('btn-otra-foto').disabled = generandoFoto;
+      $('btn-cambiar-foto').disabled = generandoFoto || !foto;
+      $('btn-a-publicar').disabled = !foto || generandoFoto;
+      $('p2-sub').textContent = conClave ? 'Si no te convence, pedí otra o decile qué cambiar.' : 'Elegí de dónde sale la foto.';
+      $('historial').innerHTML = historial.length > 1
+        ? historial.map((h, i) => `<img src="${h}" data-hist="${i}" class="${h === foto ? 'activo' : ''}" alt="">`).join('') : '';
+      pintarFormato();
+      pintarEstadoTextos();
+    }
+
+    function pintarEstadoTextos() {
+      const el = $('estado-textos');
+      if (!clave() && !S.textosListos) { el.innerHTML = 'Los textos se arman en el paso siguiente.'; }
+      else if (generandoTextos) el.innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Escribiendo los textos…';
+      else if (S.textosListos) el.innerHTML = '<span class="ok">✓ Textos listos</span>';
+      else el.innerHTML = '';
+      $('textos-cargando').hidden = !generandoTextos;
+    }
+
+    // =====================================================================
+    // PASO 3 · PIEZA
+    // =====================================================================
+    const H = () => (S.formato === 'feed' ? 1440 : 1920);
+
+    function tituloHTML(t) {
+      return esc(t).replace(/\*\*(.+?)\*\*/g, '<em>$1</em>').replace(/\*\*/g, '');
+    }
+
+    function pintarStage() {
+      const st = $('stage');
+      st.className = `f-${S.formato} d-${S.diseno}`;
+      const img = foto ? `<img src="${esc(foto)}" alt="" style="object-position:${S.encuadre.x}% ${S.encuadre.y}%">` : '';
+      const tit = `<h2 class="tit" id="st-tit">${tituloHTML(S.titulo || 'Tu título acá')}</h2>`;
+      const baj = S.bajada ? `<div class="baj">${esc(S.bajada)}</div>` : '';
+      const usu = ''; // sin @: se publica desde la propia cuenta de IG
+      let html = '';
+      if (S.diseno === 'chocolate') {
+        html = `<div class="anillos"></div><div class="ph" id="st-ph">${img}</div>
+          <div class="sello-disco"><img src="assets/logo/sello-crema.png" alt=""></div>
+          <div class="txt" id="st-txt">${tit}${baj}</div>
+          <div class="pie"><span class="usuario">${usu || 'Maderas nacionales'}</span></div>`;
+      } else if (S.diseno === 'negro') {
+        html = `<div class="ph" id="st-ph">${img}</div><div class="velo"></div>
+          <div class="marca-top">BUENA MADERA</div>
+          <div class="txt" id="st-txt">${tit}${baj}<div class="linea"></div>
+            <div class="pie"><img src="assets/logo/sello-blanco.png" alt="">${usu ? `<span class="usuario">${usu}</span>` : ''}</div></div>`;
+      } else if (S.diseno === 'sello') {
+        html = `<div class="ph" id="st-ph">${img}</div>
+          <div class="sello-disco"><img src="assets/logo/sello-negro.png" alt=""></div>
+          <div class="txt" id="st-txt">${tit}${baj}</div>
+          <div class="pie"><span class="usuario">${usu}</span><span>Hecho a mano</span></div>`;
+      } else {
+        html = `<div class="ph" id="st-ph">${img}</div><div class="velo"></div>
+          <img class="sello-esq" src="assets/logo/sello-blanco.png" alt="">
+          <div class="txt" id="st-txt">${tit}${baj}${usu ? `<div class="pie usuario">${usu}</div>` : ''}</div>`;
+      }
+      st.innerHTML = html;
+      ajustarTitulo();
+      escalarStage();
+    }
+
+    // Achica el título hasta que entre en su lugar
+    function ajustarTitulo() {
+      const tit = $('st-tit'); if (!tit) return;
+      const f = S.formato === 'feed';
+      const cfg = {
+        chocolate: { max: f ? 104 : 124, min: 52, alto: f ? 290 : 400 },
+        negro:     { max: f ? 96 : 112,  min: 50, alto: f ? 300 : 420 },
+        sello:     { max: f ? 92 : 112,  min: 48, alto: f ? 260 : 340 },
+        limpia:    { max: f ? 84 : 100,  min: 46, alto: f ? 280 : 360 }
+      }[S.diseno];
+      // En Chocolate y Sello el bloque de texto tiene alto fijo: tiene que entrar todo (título + frase)
+      const caja = (S.diseno === 'chocolate' || S.diseno === 'sello') ? $('st-txt') : null;
+      const sobra = () => caja ? caja.scrollHeight > caja.clientHeight + 1 : tit.scrollHeight > cfg.alto;
+      let size = cfg.max;
+      tit.style.fontSize = size + 'px';
+      // si una palabra sola no entra en el ancho, también achica
+      while (size > cfg.min && (sobra() || tit.scrollWidth > tit.clientWidth + 2)) {
+        size -= 4; tit.style.fontSize = size + 'px';
+      }
+    }
+
+    function escalarStage() {
+      const area = $('stage-area'), frame = $('stage-frame'), st = $('stage');
+      const w = area.clientWidth, h = area.clientHeight;
+      if (!w || !h) return;
+      const k = Math.min(w / 1080, h / H());
+      st.style.transform = `scale(${k})`;
+      frame.style.width = Math.round(1080 * k) + 'px';
+      frame.style.height = Math.round(H() * k) + 'px';
+      escala = k;
+    }
+    let escala = 0.3;
+
+    function pintarPaso3() {
+      $('disenos').innerHTML = DISENOS.map(d =>
+        `<button class="diseno ${d.id === S.diseno ? 'activo' : ''}" data-diseno="${d.id}"><div class="m m-${d.id}"></div><div class="n">${d.label}</div></button>`).join('');
+      $('in-titulo').value = S.titulo;
+      $('in-bajada').value = S.bajada;
+      $('in-copy').value = S.copy;
+      $('in-alt').value = S.alt;
+      pintarOpciones();
+      pintarPalabras();
+      pintarHashtags();
+      pintarContador();
+      pintarFormato();
+      pintarEstadoTextos();
+      pintarStage();
+    }
+
+    function pintarOpciones() {
+      const limpio = s => s.replace(/\*\*/g, '');
+      $('chips-titulos').innerHTML = S.titulos.map((t, i) => `<button class="chip ${t === S.titulo ? 'activo' : ''}" data-tit="${i}">${esc(limpio(t))}</button>`).join('');
+      $('chips-bajadas').innerHTML = S.bajadas.map((t, i) => `<button class="chip ${t === S.bajada ? 'activo' : ''}" data-baj="${i}">${esc(t)}</button>`).join('')
+        + (S.bajada ? '<button class="chip" data-baj="-1">Sin frase</button>' : '');
+      $('btn-otra-version').textContent = S.copys.length > 1 ? `Otra versión ${S.copyIdx + 1}/${S.copys.length}` : 'Otra versión';
+      $('btn-otra-version').disabled = S.copys.length < 2;
+    }
+
+    // ---- Palabras destacadas del título ----
+    function palabrasTitulo(t) {
+      const palabras = []; let dentro = false;
+      String(t || '').split(/\s+/).filter(Boolean).forEach(tok => {
+        let w = tok, marcada = dentro;
+        if (w.startsWith('**')) { marcada = true; dentro = true; w = w.slice(2); }
+        if (w.endsWith('**')) { marcada = true; dentro = false; w = w.slice(0, -2); }
+        if (w.includes('**')) { w = w.replace(/\*\*/g, ''); }
+        if (w) palabras.push({ w, marcada });
+      });
+      return palabras;
+    }
+    function armarTitulo(palabras) {
+      return palabras.map(p => p.marcada ? `**${p.w}**` : p.w).join(' ').replace(/\*\* \*\*/g, ' ');
+    }
+    function pintarPalabras() {
+      $('chips-palabras').innerHTML = palabrasTitulo(S.titulo).map((p, i) =>
+        `<button class="chip ${p.marcada ? 'marcado' : ''}" data-pal="${i}">${esc(p.w)}</button>`).join('');
+    }
+
+    function pintarHashtags() {
+      $('chips-hashtags').innerHTML = S.hashtags.map((h, i) => `<button class="chip ${h.on ? '' : 'off'}" data-hash="${i}">${esc(h.t)}</button>`).join('');
+    }
+
+    function textoFinal() {
+      const tags = S.hashtags.filter(h => h.on).map(h => h.t).join(' ');
+      return [S.copy.trim(), tags].filter(Boolean).join('\n\n');
+    }
+    function pintarContador() {
+      const n = [...textoFinal()].length;
+      const el = $('contador');
+      el.textContent = `${n} / 2200 caracteres`;
+      el.classList.toggle('alto', n > 2200);
+    }
+
+    // ---- Arrastrar para encuadrar ----
+    function activarArrastre() {
+      const frame = $('stage-frame');
+      let ini = null;
+      frame.addEventListener('pointerdown', e => {
+        const ph = $('st-ph'); if (!ph || !foto) return;
+        const r = ph.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+        ini = { x: e.clientX, y: e.clientY, ex: S.encuadre.x, ey: S.encuadre.y, w: r.width, h: r.height };
+        frame.setPointerCapture(e.pointerId);
+      });
+      frame.addEventListener('pointermove', e => {
+        if (!ini) return;
+        const dx = (e.clientX - ini.x) / ini.w * 100 * 1.6;
+        const dy = (e.clientY - ini.y) / ini.h * 100 * 1.6;
+        S.encuadre = { x: Math.max(0, Math.min(100, ini.ex - dx)), y: Math.max(0, Math.min(100, ini.ey - dy)) };
+        const img = document.querySelector('#st-ph img');
+        if (img) img.style.objectPosition = `${S.encuadre.x}% ${S.encuadre.y}%`;
+      });
+      const fin = () => { if (ini) { ini = null; guardar(); } };
+      frame.addEventListener('pointerup', fin);
+      frame.addEventListener('pointercancel', fin);
+    }
+
+    // =====================================================================
+    // EXPORTAR
+    // =====================================================================
+    async function generarJPG() {
+      const st = $('stage');
+      await document.fonts.ready;
+      const opts = {
+        width: 1080, height: H(), pixelRatio: 1, quality: 0.93, cacheBust: false,
+        style: { transform: 'none', transformOrigin: 'top left' }
+      };
+      // Safari a veces no dibuja las imágenes en la primera pasada
+      await htmlToImage.toJpeg(st, opts).catch(() => {});
+      const dataUrl = await htmlToImage.toJpeg(st, opts);
+      return await (await fetch(dataUrl)).blob();
+    }
+
+    const esMovil = matchMedia('(pointer: coarse)').matches;
+    const puedeCompartir = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.jpg', { type: 'image/jpeg' })] }));
+    const modoCompartir = puedeCompartir && esMovil;
+
+    async function descargar() {
+      const b = $('btn-descargar'); b.disabled = true;
+      toast('Preparando la imagen…');
+      const fecha = new Date().toISOString().slice(0, 10);
+      const nombre = `BuenaMadera-${S.formato === 'feed' ? 'FEED' : 'HISTORIA'}-${fecha}-${Date.now() % 10000}.jpg`;
+      try {
+        const blob = await generarJPG();
+        await copiar(textoFinal());
+        if (modoCompartir) {
+          const file = new File([blob], nombre, { type: 'image/jpeg' });
+          try {
+            await navigator.share({ files: [file], title: 'Buena Madera' });
+            toast('Listo · el texto ya está copiado');
+          } catch (err) {
+            if (err && err.name === 'AbortError') toast('Cancelado · el texto quedó copiado');
+            else throw err;
+          }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = nombre;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          toast('Imagen descargada · el texto ya está copiado');
+        }
+      } catch (e) {
+        console.error(e);
+        toast('No se pudo generar la imagen. Probá de nuevo.');
+      } finally { b.disabled = false; }
+    }
+
+    // =====================================================================
+    // MODALES
+    // =====================================================================
+    function abrirModal(id) {
+      if (id === 'modal-retoque' || id === 'modal-gemini-foto') $('foto-error').hidden = true;
+      if (id === 'modal-gemini-foto') { $('prompt-foto').textContent = pedidoFoto($('cambio-foto').value.trim()); prepararArchivo(fotoRef); }
+      if (id === 'modal-retoque') {
+        $('prompt-retoque').textContent = pedidoRetoque();
+        $('retoque-estilo').textContent = retoqueActual().label;
+        if (foto) $('retoque-img').src = foto;
+        fotoComoDataURL().then(prepararArchivo);
+      }
+      if (id === 'modal-galeria' && !$('galeria').children.length) {
+        $('galeria').innerHTML = FOTOS.map(f => `<button data-foto="assets/fotos/${esc(f.archivo)}" title="${esc(f.label)}"><img loading="lazy" src="assets/fotos/mini/${esc(f.archivo)}" alt="${esc(f.label)}"></button>`).join('');
+      }
+      if (id === 'modal-config') pintarConfig();
+      $(id).hidden = false;
+    }
+    function cerrarModales() { document.querySelectorAll('.modal').forEach(m => m.hidden = true); }
+
+    function pedidoTextosApp() {
+      return sistemaTextos() + '\n\n' + pedidoTextos() +
+        '\n\nRespondé SOLO con un bloque JSON con estas claves: "titulos" (lista), "bajadas" (lista), "copys" (lista), "hashtags" (lista) y "alt" (texto).';
+    }
+
+    // ---- Configuración ----
+    function pintarConfig() {
+      $('config-fotos').hidden = !(clave() && fotosPorApp());
+      $('in-clave').value = clave();
+      const m = modelos();
+      const opts = (lista, actual) => {
+        const l = [...new Set([actual, ...lista])].filter(Boolean);
+        return l.map(n => `<option ${n === actual ? 'selected' : ''}>${esc(n)}</option>`).join('');
+      };
+      $('sel-texto').innerHTML = opts(listaModelos.texto, m.texto);
+      $('sel-imagen').innerHTML = opts(listaModelos.imagen, m.imagen);
+      pintarDot();
+    }
+    let listaModelos = { texto: [], imagen: [] };
+    function pintarDot() {
+      $('dot-gemini').classList.toggle('on', !!clave());
+      $('lbl-ia').textContent = clave() ? 'Conectado a IA' : 'Conectar a IA';
+    }
+
+    function estadoConfig(msg, error) {
+      const el = $('config-estado'); el.hidden = !msg; el.textContent = msg || ''; el.classList.toggle('error', !!error);
+    }
+
+    async function guardarClave() {
+      const v = $('in-clave').value.trim();
+      if (!v) { estadoConfig('Pegá la clave primero.', true); return; }
+      localStorage.setItem(LS_CLAVE, v);
+      estadoConfig('Probando la clave…');
+      try {
+        listaModelos = await detectarModelos();
+        const m = {
+          texto: listaModelos.texto[0] || MODELOS_DEF.texto,
+          imagen: listaModelos.imagen[0] || MODELOS_DEF.imagen
+        };
+        localStorage.setItem(LS_MODELOS, JSON.stringify(m));
+        localStorage.removeItem(LS_FOTOS_APP);
+        pintarConfig();
+        estadoConfig(listaModelos.imagen.length
+          ? `¡Listo! Textos con ${m.texto} y fotos con ${m.imagen}.`
+          : `La clave funciona para textos (${m.texto}), pero tu cuenta no tiene un modelo de fotos disponible. Las fotos se piden en la app de Gemini.`);
+        // Conectado: se cierra sola para seguir trabajando
+        setTimeout(() => { cerrarModales(); estadoConfig(''); toast('Gemini conectado ✓'); }, 1600);
+      } catch (e) {
+        estadoConfig(e.message || 'No se pudo probar la clave.', true);
+      }
+      pintarPaso1(); pintarDot();
+    }
+
+    // =====================================================================
+    // EVENTOS
+    // =====================================================================
+    function eventos() {
+      // Pasos
+      $('pasos').addEventListener('click', e => {
+        const b = e.target.closest('button[data-paso]'); if (!b) return;
+        const n = +b.dataset.paso;
+        if (n === 3 && !foto) { toast('Primero elegí una foto'); return; }
+        irA(n);
+      });
+
+      // Paso 1
+      $('temas').addEventListener('click', e => {
+        const b = e.target.closest('[data-tema]'); if (!b) return;
+        S.tema = b.dataset.tema;
+        const t = temaActual(); if (t.objetivo) S.objetivo = t.objetivo;
+        guardar(); pintarPaso1();
+      });
+      $('idea-foto').addEventListener('input', e => { S.ideaFoto = e.target.value; guardar(); });
+      $('idea-historia').addEventListener('input', e => { S.historia = e.target.value; guardar(); });
+      $('idea-dato').addEventListener('input', e => { S.dato = e.target.value; guardar(); });
+      $('chips-productos').addEventListener('click', e => { const b = e.target.closest('[data-prod]'); if (!b) return; toggle(S.productos, b.dataset.prod); guardar(); pintarPaso1(); });
+      $('chips-maderas').addEventListener('click', e => { const b = e.target.closest('[data-mad]'); if (!b) return; toggle(S.maderas, b.dataset.mad); guardar(); pintarPaso1(); });
+      $('chips-objetivo').addEventListener('click', e => { const b = e.target.closest('[data-obj]'); if (!b) return; S.objetivo = b.dataset.obj; guardar(); pintarPaso1(); });
+
+      document.querySelectorAll('[data-formato]').forEach(b => b.addEventListener('click', () => {
+        S.formato = b.dataset.formato; guardar(); pintarFormato();
+        if (S.paso === 3) { pintarStage(); }
+      }));
+
+      $('btn-p1-camara').addEventListener('click', () => abrirCamara('p1'));
+      $('btn-p1-subir').addEventListener('click', () => { destinoArchivo = 'p1'; $('file-foto').click(); });
+      $('btn-ref-quitar').addEventListener('click', () => { fotoRef = null; idbSet('ref', null); pintarPaso1(); });
+      $('seg-uso').addEventListener('click', e => {
+        const b = e.target.closest('[data-uso]'); if (!b) return;
+        S.usoPropia = b.dataset.uso; guardar(); pintarPaso1();
+      });
+      const elegirRetoque = e => {
+        const b = e.target.closest('[data-ret]'); if (!b) return;
+        S.retoque = b.dataset.ret; guardar(); $('foto-error').hidden = true; pintarPaso1(); pintarPaso2();
+      };
+      $('chips-retoque-1').addEventListener('click', elegirRetoque);
+      $('chips-retoque-2').addEventListener('click', elegirRetoque);
+      $('btn-retocar').addEventListener('click', retocar);
+      $('btn-enviar-retoque').addEventListener('click', () => enviarAGemini($('prompt-retoque').textContent, true));
+      $('btn-subir-retocada').addEventListener('click', () => { cerrarModales(); destinoArchivo = 'p2'; $('file-foto').click(); });
+
+      // Cámara
+      $('cam-cancelar').addEventListener('click', cerrarCamara);
+      $('cam-disparo').addEventListener('click', disparar);
+      $('cam-girar').addEventListener('click', async () => {
+        camFrente = camFrente === 'environment' ? 'user' : 'environment';
+        try { await iniciarCamara(); } catch { toast('No se pudo cambiar de cámara'); }
+      });
+      $('file-camara').addEventListener('change', async e => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        const r = S.formato === 'feed' ? 3 / 4 : 9 / 16;
+        recibirFotoPropia(await recortarProporcion(await reducirImagen(f, 2400, 0.92), r));
+      });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && camStream) cerrarCamara(); });
+
+      $('btn-generar').addEventListener('click', () => {
+        if (!S.ideaFoto.trim() && !S.historia.trim() && !fotoRef) {
+          toast('Contá aunque sea en una línea qué querés publicar'); $('idea-foto').focus(); return;
+        }
+        S.textosListos = false; S.titulos = []; S.bajadas = []; S.copys = [];
+        const propia = !!fotoRef;
+        irA(2);
+        if (propia) { historial = [fotoRef]; ponerFoto(fotoRef); }
+        if (clave()) {
+          if (!propia) generarFoto();
+          else if (S.usoPropia === 'retocar') retocar();
+          generarTextos();
+        } else if (!propia) {
+          abrirModal('modal-gemini-foto');
+        } else if (S.usoPropia === 'retocar') {
+          retocar();
+        }
+      });
+
+      // Paso 2
+      $('btn-otra-foto').addEventListener('click', () => generarFoto({ cambio: '' }));
+      $('btn-cambiar-foto').addEventListener('click', async () => {
+        const c = $('cambio-foto').value.trim();
+        if (!c) { toast('Escribí qué querés cambiar'); $('cambio-foto').focus(); return; }
+        const base = await fotoComoDataURL();
+        await generarFoto({ cambio: c, base });
+        $('cambio-foto').value = '';
+      });
+      $('historial').addEventListener('click', e => { const i = e.target.dataset.hist; if (i != null) ponerFoto(historial[+i]); });
+      $('btn-p2-camara').addEventListener('click', () => abrirCamara('p2'));
+      $('btn-subir').addEventListener('click', () => { destinoArchivo = 'p2'; $('file-foto').click(); });
+      $('btn-subir-desde-gemini').addEventListener('click', () => { cerrarModales(); destinoArchivo = 'p2'; $('file-foto').click(); });
+      $('file-foto').addEventListener('change', async e => {
+        const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+        const img = await reducirImagen(f, 1600, 0.92);
+        if (destinoArchivo === 'p1') { destinoCamara = 'p1'; recibirFotoPropia(img); }
+        else { ponerFoto(img); toast('Foto cargada'); }
+      });
+      $('btn-galeria').addEventListener('click', () => abrirModal('modal-galeria'));
+      $('galeria').addEventListener('click', e => {
+        const b = e.target.closest('[data-foto]'); if (!b) return;
+        ponerFoto(b.dataset.foto); cerrarModales();
+      });
+      $('btn-gemini-app').addEventListener('click', () => abrirModal('modal-gemini-foto'));
+      $('foto-error').addEventListener('click', e => {
+        const b = e.target.closest('[data-ir-app]'); if (!b) return;
+        $('foto-error').hidden = true; abrirModal(b.dataset.irApp);
+      });
+      $('btn-copiar-abrir-foto').addEventListener('click', () => enviarAGemini($('prompt-foto').textContent, !!fotoRef));
+      $('btn-a-publicar').addEventListener('click', () => {
+        irA(3);
+        if (!S.textosListos && !generandoTextos && clave()) generarTextos();
+        if (!S.textosListos && !clave()) abrirModal('modal-gemini-textos');
+      });
+
+      // Paso 3
+      $('btn-volver-foto').addEventListener('click', () => irA(2));
+      $('disenos').addEventListener('click', e => {
+        const b = e.target.closest('[data-diseno]'); if (!b) return;
+        S.diseno = b.dataset.diseno; guardar(); pintarPaso3();
+      });
+      $('in-titulo').addEventListener('input', e => { S.titulo = e.target.value; guardar(); pintarPalabras(); pintarStage(); pintarOpcionesActivas(); });
+      $('in-bajada').addEventListener('input', e => { S.bajada = e.target.value; guardar(); pintarStage(); pintarOpcionesActivas(); });
+      $('chips-titulos').addEventListener('click', e => {
+        const b = e.target.closest('[data-tit]'); if (!b) return;
+        S.titulo = S.titulos[+b.dataset.tit]; $('in-titulo').value = S.titulo;
+        guardar(); pintarOpciones(); pintarPalabras(); pintarStage();
+      });
+      $('chips-bajadas').addEventListener('click', e => {
+        const b = e.target.closest('[data-baj]'); if (!b) return;
+        const i = +b.dataset.baj; S.bajada = i < 0 ? '' : S.bajadas[i]; $('in-bajada').value = S.bajada;
+        guardar(); pintarOpciones(); pintarStage();
+      });
+      $('chips-palabras').addEventListener('click', e => {
+        const b = e.target.closest('[data-pal]'); if (!b) return;
+        const p = palabrasTitulo(S.titulo); const i = +b.dataset.pal;
+        p[i].marcada = !p[i].marcada;
+        S.titulo = armarTitulo(p); $('in-titulo').value = S.titulo;
+        guardar(); pintarPalabras(); pintarStage();
+      });
+      $('in-copy').addEventListener('input', e => { S.copy = e.target.value; guardar(); pintarContador(); });
+      $('btn-otra-version').addEventListener('click', () => {
+        if (S.copys.length < 2) return;
+        S.copyIdx = (S.copyIdx + 1) % S.copys.length; S.copy = S.copys[S.copyIdx];
+        $('in-copy').value = S.copy; guardar(); pintarOpciones(); pintarContador();
+      });
+      $('chips-hashtags').addEventListener('click', e => {
+        const b = e.target.closest('[data-hash]'); if (!b) return;
+        const h = S.hashtags[+b.dataset.hash]; h.on = !h.on; guardar(); pintarHashtags(); pintarContador();
+      });
+      const sumarHashtag = () => {
+        const t = normalizarHashtag($('in-hashtag').value); if (!t) return;
+        if (!S.hashtags.some(h => h.t.toLowerCase() === t.toLowerCase())) S.hashtags.push({ t, on: true });
+        $('in-hashtag').value = ''; guardar(); pintarHashtags(); pintarContador();
+      };
+      $('btn-hashtag').addEventListener('click', sumarHashtag);
+      $('in-hashtag').addEventListener('keydown', e => { if (e.key === 'Enter') sumarHashtag(); });
+      $('in-alt').addEventListener('input', e => { S.alt = e.target.value; guardar(); });
+      $('btn-copiar-alt').addEventListener('click', async () => { await copiar(S.alt); toast('Texto alternativo copiado'); });
+      $('btn-regenerar').addEventListener('click', () => generarTextos());
+      $('btn-textos-app').addEventListener('click', () => abrirModal('modal-gemini-textos'));
+      $('btn-copiar-abrir-textos').addEventListener('click', () => enviarAGemini(pedidoTextosApp(), false));
+      $('btn-usar-respuesta').addEventListener('click', () => {
+        try {
+          aplicarTextos(parsearJSON($('in-respuesta').value));
+          $('in-respuesta').value = ''; cerrarModales(); toast('Textos cargados');
+        } catch { toast('No pude leer la respuesta. Copiá todo lo que respondió Gemini.', 3500); }
+      });
+
+      $('btn-copiar').addEventListener('click', async () => { await copiar(textoFinal()); toast('Texto copiado · pegalo en tu publicación'); });
+      $('btn-descargar').addEventListener('click', descargar);
+      if (modoCompartir) $('lbl-descargar').textContent = 'Guardar / Compartir';
+
+      // Barra superior
+      $('btn-config').addEventListener('click', () => abrirModal('modal-config'));
+      document.querySelectorAll('[data-abrir-config]').forEach(b => b.addEventListener('click', () => abrirModal('modal-config')));
+      $('btn-guardar-clave').addEventListener('click', guardarClave);
+      $('btn-reprobar-fotos').addEventListener('click', () => {
+        localStorage.removeItem(LS_FOTOS_APP); pintarConfig(); pintarPaso2(); toast('La próxima foto se prueba con la clave');
+      });
+      $('btn-borrar-clave').addEventListener('click', () => {
+        localStorage.removeItem(LS_CLAVE); localStorage.removeItem(LS_MODELOS);
+        $('in-clave').value = ''; estadoConfig('Clave borrada de este celular.'); pintarDot(); pintarPaso1();
+      });
+      $('sel-texto').addEventListener('change', e => { const m = modelos(); m.texto = e.target.value; localStorage.setItem(LS_MODELOS, JSON.stringify(m)); });
+      $('sel-imagen').addEventListener('change', e => { const m = modelos(); m.imagen = e.target.value; localStorage.setItem(LS_MODELOS, JSON.stringify(m)); });
+      document.querySelectorAll('[data-nueva]').forEach(b => b.addEventListener('click', () => {
+        if (!confirm('¿Empezar una publicación nueva? Se borra la actual.')) return;
+        const { formato, diseno } = S;
+        S = { ...ESTADO_INICIAL(), formato, diseno }; foto = null; fotoRef = null; historial = [];
+        guardar(); idbSet('foto', null); idbSet('ref', null);
+        pintarPaso1(); irA(1);
+      }));
+
+      document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => {
+        if (e.target === m || e.target.closest('[data-cerrar]')) cerrarModales();
+      }));
+
+      // Instalar (Android / Chrome)
+      let diferido = null;
+      window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); diferido = e; $('btn-instalar').hidden = false; });
+      $('btn-instalar').addEventListener('click', async () => {
+        if (!diferido) return; diferido.prompt();
+        const { outcome } = await diferido.userChoice;
+        if (outcome === 'accepted') $('btn-instalar').hidden = true;
+        diferido = null;
+      });
+
+      new ResizeObserver(() => { if (S.paso === 3) escalarStage(); }).observe($('stage-area'));
+      activarArrastre();
+    }
+
+    // Marca qué chip de título/bajada coincide con lo escrito, sin redibujar todo
+    function pintarOpcionesActivas() {
+      document.querySelectorAll('#chips-titulos [data-tit]').forEach(b => b.classList.toggle('activo', S.titulos[+b.dataset.tit] === S.titulo));
+      document.querySelectorAll('#chips-bajadas [data-baj]').forEach(b => b.classList.toggle('activo', S.bajadas[+b.dataset.baj] === S.bajada));
+    }
+
+    // =====================================================================
+    // ARRANQUE
+    // =====================================================================
+    async function arrancar() {
+      try {
+        const g = JSON.parse(localStorage.getItem(LS_BORRADOR) || 'null');
+        if (g && typeof g === 'object') S = { ...ESTADO_INICIAL(), ...g };
+        if (S.usoPropia === 'base') S.usoPropia = 'retocar';
+      } catch {}
+      foto = await idbGet('foto') || null;
+      fotoRef = await idbGet('ref') || null;
+      if (foto && foto.startsWith('data:')) historial = [foto];
+      eventos();
+      pintarDot();
+      pintarPaso1();
+      irA(S.paso === 3 && !foto ? 2 : S.paso);
+      document.fonts.ready.then(() => { if (S.paso === 3) pintarStage(); });
+      if (!clave()) setTimeout(() => { if (!localStorage.getItem('bm_bienvenida')) { localStorage.setItem('bm_bienvenida', '1'); abrirModal('modal-config'); } }, 500);
+    }
+    arrancar();
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Buena Madera · Generador de Redes",
+  "short_name": "BM Redes",
+  "description": "Generador de piezas para redes de Buena Madera: foto y textos con Gemini.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#4e1f13",
+  "theme_color": "#4e1f13",
+  "icons": [
+    { "src": "assets/logo/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/logo/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
