@@ -155,6 +155,12 @@
 
     .aviso { background: #fff4dc; border: 1.5px solid var(--miel); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; margin: 12px 0; }
     .aviso.error { background: #fbe9e5; border-color: var(--error); color: var(--error); }
+    .cab-campo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .cab-campo label { margin: 0; }
+    .btn-gen { flex: none; background: var(--choco); color: var(--crema); border-color: var(--choco); white-space: nowrap; }
+    .btn-gen:disabled { opacity: 1; background: var(--crema-2); color: var(--choco-3); border-color: var(--linea); }
+    .btn-gen .spin { display: inline-block; width: 12px; height: 12px; border-width: 2px; vertical-align: -2px; margin-right: 4px; }
+    .err-campo { margin: 8px 0 0; }
 
     /* ============ PASO 2 · FOTO ============ */
     .foto-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
@@ -380,7 +386,7 @@
 
       <div class="campo">
         <label for="idea-foto">¿Qué se ve en la foto?</label>
-        <textarea id="idea-foto" rows="3"></textarea>
+        <textarea id="idea-foto" rows="3" autocomplete="off"></textarea>
       </div>
 
       <div class="campo">
@@ -405,7 +411,7 @@
 
       <div class="campo">
         <label for="idea-historia">¿Qué querés contar?</label>
-        <textarea id="idea-historia" rows="3"></textarea>
+        <textarea id="idea-historia" rows="3" autocomplete="off"></textarea>
       </div>
 
       <div class="campo">
@@ -432,7 +438,7 @@
         </div>
         <div class="campo">
           <label for="idea-dato">Dato a incluir <small>(precio, medida, fecha, promo… se usa tal cual)</small></label>
-          <input type="text" id="idea-dato" placeholder="Ej.: 48 x 32 cm · envíos a todo el país">
+          <input type="text" id="idea-dato" autocomplete="off" placeholder="Ej.: 48 x 32 cm · envíos a todo el país">
         </div>
       </details>
 
@@ -480,7 +486,7 @@
             <div class="campo" style="margin-bottom:0">
               <label for="cambio-foto">¿Querés cambiar algo?</label>
               <div class="fila">
-                <input type="text" id="cambio-foto" placeholder="Ej.: más luz, sin cuchillo, fondo de parrilla" style="flex:1">
+                <input type="text" id="cambio-foto" autocomplete="off" placeholder="Ej.: más luz, sin cuchillo, fondo de parrilla" style="flex:1">
                 <button class="mini-btn" id="btn-cambiar-foto">Cambiar</button>
               </div>
             </div>
@@ -531,12 +537,13 @@
             <div class="disenos" id="disenos"></div>
           </div>
 
-          <div class="aviso error" id="textos-error" hidden></div>
-          <div class="aviso" id="textos-cargando" hidden><span class="spin" style="display:inline-block;width:16px;height:16px;border-width:3px;vertical-align:-3px"></span> Escribiendo los textos…</div>
-
           <div class="campo">
-            <label for="in-titulo">Título / gancho <small>(corto, va en la imagen)</small></label>
-            <input type="text" id="in-titulo" maxlength="70">
+            <div class="cab-campo">
+              <label for="in-titulo">Título / gancho <small>(va en la imagen)</small></label>
+              <button class="mini-btn btn-gen" data-gen="gancho">✨ Generar</button>
+            </div>
+            <input type="text" id="in-titulo" maxlength="70" autocomplete="off">
+            <div class="aviso error err-campo" data-err="gancho" hidden></div>
             <div class="chips" id="chips-titulos" style="margin-top:8px"></div>
             <div style="margin-top:8px">
               <span class="etq" style="margin-bottom:4px"><small>Tocá una palabra para destacarla</small></span>
@@ -546,14 +553,18 @@
 
           <div class="campo">
             <label for="in-bajada">Frase chica <small>(opcional)</small></label>
-            <input type="text" id="in-bajada" maxlength="80">
+            <input type="text" id="in-bajada" maxlength="80" autocomplete="off">
             <div class="chips" id="chips-bajadas" style="margin-top:8px"></div>
           </div>
 
 
           <div class="campo">
-            <label for="in-copy">Texto para la publicación</label>
-            <textarea id="in-copy" class="copy-area"></textarea>
+            <div class="cab-campo">
+              <label for="in-copy">Texto para la publicación</label>
+              <button class="mini-btn btn-gen" data-gen="resto">✨ Generar</button>
+            </div>
+            <div class="aviso error err-campo" data-err="resto" hidden></div>
+            <textarea id="in-copy" class="copy-area" autocomplete="off"></textarea>
             <div class="fila" style="justify-content:space-between;margin-top:6px">
               <button class="mini-btn" id="btn-otra-version">Otra versión</button>
               <span class="contador" id="contador"></span>
@@ -564,7 +575,7 @@
             <span class="etq">Hashtags <small>(tocá para sacar o poner)</small></span>
             <div class="chips" id="chips-hashtags"></div>
             <div class="fila" style="margin-top:8px">
-              <input type="text" id="in-hashtag" placeholder="#OtroHashtag" style="flex:1">
+              <input type="text" id="in-hashtag" placeholder="#OtroHashtag" style="flex:1" autocomplete="off">
               <button class="mini-btn" id="btn-hashtag">Sumar</button>
             </div>
           </div>
@@ -572,7 +583,7 @@
           <div class="campo">
             <label for="in-alt">Texto alternativo <small>(SEO: en Instagram › Configuración avanzada › Texto alternativo)</small></label>
             <div class="fila">
-              <input type="text" id="in-alt" style="flex:1">
+              <input type="text" id="in-alt" style="flex:1" autocomplete="off">
               <button class="mini-btn" id="btn-copiar-alt">Copiar</button>
             </div>
           </div>
@@ -697,7 +708,7 @@
       <button class="btn btn-pri btn-full" id="btn-copiar-abrir-textos">Enviar a Gemini</button>
       <div class="campo">
         <label for="in-respuesta">Respuesta de Gemini</label>
-        <textarea id="in-respuesta" rows="6" placeholder="Pegá acá lo que respondió Gemini"></textarea>
+        <textarea id="in-respuesta" rows="6" autocomplete="off" placeholder="Pegá acá lo que respondió Gemini"></textarea>
       </div>
       <button class="btn btn-sec btn-full" id="btn-usar-respuesta">Usar estos textos</button>
     </div>
@@ -879,15 +890,17 @@
       return 'Gemini respondió con un error' + (m ? ': ' + m : '.');
     }
 
-    async function gemini(modelo, cuerpo) {
+    async function gemini(modelo, cuerpo, signal) {
       let r;
       const enviar = () => fetch(`${API}/models/${encodeURIComponent(modelo)}:generateContent`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave() },
-        body: JSON.stringify(cuerpo)
+        body: JSON.stringify(cuerpo),
+        signal
       });
       try { r = await enviar(); }
-      catch {
+      catch (e) {
+        if (signal?.aborted) throw e;
         // Un corte momentáneo (cambio de wifi a datos, app en segundo plano): se reintenta una vez
         await new Promise(res => setTimeout(res, 1500));
         try { r = await enviar(); }
@@ -1035,14 +1048,14 @@
     const modeloLiviano = () => localStorage.getItem(LS_LIVIANO) === 'no' ? modelos().texto : MODELO_LIVIANO;
     let tiempos = {};
 
-    async function geminiRapido(modelo, cuerpo) {
+    async function geminiRapido(modelo, cuerpo, signal) {
       let guardado = {};
       try { guardado = JSON.parse(localStorage.getItem(LS_PENSAR) || '{}'); } catch {}
       for (let i = guardado[modelo] ?? 0; i < OPC_PENSAR.length; i++) {
         const gc = { ...cuerpo.generationConfig };
         if (OPC_PENSAR[i]) gc.thinkingConfig = OPC_PENSAR[i];
         try {
-          const j = await gemini(modelo, { ...cuerpo, generationConfig: gc });
+          const j = await gemini(modelo, { ...cuerpo, generationConfig: gc }, signal);
           if (guardado[modelo] !== i) {
             // se vuelve a leer: el otro pedido pudo haber guardado lo suyo mientras tanto
             let actual = {}; try { actual = JSON.parse(localStorage.getItem(LS_PENSAR) || '{}'); } catch {}
@@ -1120,45 +1133,75 @@
       }
     }
 
-    async function generarTextos() {
+    // Pide a un modelo; si en `espera` ms no contestó (o falló), pide lo mismo al otro.
+    // Gana el primero que llega. Si nada llega en `limite` ms, se corta.
+    function carrera(lista, cuerpo, espera = 20000, limite = 75000) {
+      lista = [...new Set(lista.filter(Boolean))];
+      return new Promise((resolve, reject) => {
+        const ctrls = []; let lanzados = 0, fallados = 0, listo = false, primerError = null, tEspera;
+        const fin = () => { listo = true; clearTimeout(tEspera); clearTimeout(tLimite); ctrls.forEach(c => c.abort()); };
+        const lanzar = () => {
+          if (listo || lanzados >= lista.length) return;
+          const m = lista[lanzados++], c = new AbortController(); ctrls.push(c);
+          geminiRapido(m, cuerpo, c.signal).then(j => { if (!listo) { fin(); resolve(j); } }, e => {
+            if (listo) return;
+            if (m === MODELO_LIVIANO && [400, 403, 404].includes(e.status)) localStorage.setItem(LS_LIVIANO, 'no');
+            primerError = primerError || e; fallados++;
+            if (lanzados < lista.length) { clearTimeout(tEspera); lanzar(); }
+            else if (fallados >= lanzados) { fin(); reject(primerError); }
+          });
+          if (lanzados < lista.length) tEspera = setTimeout(lanzar, espera);
+        };
+        const tLimite = setTimeout(() => {
+          if (listo) return; fin();
+          reject(new ErrorGemini('Gemini está tardando demasiado. Tocá “✨ Generar” para probar de nuevo.', 0));
+        }, limite);
+        lanzar();
+      });
+    }
+
+    // gancho = título + frase chica · resto = texto + hashtags + alt
+    const generando = { gancho: false, resto: false };
+    const faltanTextos = () => [
+      ...(!S.titulos.length ? ['gancho'] : []),
+      ...(!S.copys.length && !S.copy.trim() ? ['resto'] : [])
+    ];
+
+    async function generarTextos(partes = ['gancho', 'resto']) {
       if (!clave()) { abrirModal('modal-gemini-textos'); return; }
+      partes = partes.filter(p => !generando[p]);
+      if (!partes.length) return;
+      partes.forEach(p => { generando[p] = true; errorTextos[p] = ''; });
       generandoTextos = true; pintarEstadoTextos();
-      $('textos-error').hidden = true;
-      try {
-        const sistema = { parts: [{ text: sistemaTextos() }] };
-        tiempos = {};
-        const inicio = performance.now();
-        const pedir = async parte => {
+      const sistema = { parts: [{ text: sistemaTextos() }] };
+      partes.forEach(p => delete tiempos[p]);
+      const inicio = performance.now();
+      const pedir = async parte => {
+        try {
           const cuerpo = {
             systemInstruction: sistema,
             contents: [{ role: 'user', parts: await partesTextos(parte) }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: esquemaTextos(parte), temperature: 1 }
           };
-          let j;
-          if (parte === 'gancho' && modeloLiviano() !== modelos().texto) {
-            try { j = await geminiRapido(modeloLiviano(), cuerpo); }
-            catch (e) {
-              if (![400, 403, 404].includes(e.status)) throw e;
-              localStorage.setItem(LS_LIVIANO, 'no');
-              j = await geminiRapido(modelos().texto, cuerpo);
-            }
-          } else j = await geminiRapido(modelos().texto, cuerpo);
+          // El gancho va primero al modelo liviano; el resto, al de textos con el liviano de respaldo
+          const orden = parte === 'gancho' ? [modeloLiviano(), modelos().texto] : [modelos().texto, modeloLiviano()];
+          const j = await carrera(orden, cuerpo, parte === 'gancho' ? 12000 : 20000);
           tiempos[parte] = Math.round((performance.now() - inicio) / 1000);
           aplicarTextos(parsearJSON(textoDeRespuesta(j))); // cada parte se muestra apenas llega
-        };
-        const res = await Promise.allSettled([pedir('gancho'), pedir('resto')]);
-        const err = res.find(r => r.status === 'rejected');
-        if (err) {
-          const e = err.reason; console.error(e);
-          $('textos-error').textContent = (e instanceof SyntaxError || e.message === 'sin JSON')
-            ? 'Gemini respondió en un formato raro. Tocá “Pedir otros a Gemini”.'
+        } catch (e) {
+          console.error(e);
+          errorTextos[parte] = (e instanceof SyntaxError || e.message === 'sin JSON')
+            ? 'Gemini respondió en un formato raro. Tocá “✨ Generar” de nuevo.'
             : (e.message || 'No se pudieron generar los textos.');
-          $('textos-error').hidden = false;
+        } finally {
+          generando[parte] = false;
+          generandoTextos = generando.gancho || generando.resto;
+          pintarEstadoTextos();
         }
-      } finally {
-        generandoTextos = false; pintarEstadoTextos();
-      }
+      };
+      await Promise.all(partes.map(pedir));
     }
+    const errorTextos = { gancho: '', resto: '' };
 
     function normalizarHashtag(h) {
       const t = String(h || '').trim().replace(/^#+/, '').replace(/[\s.,;]+/g, '');
@@ -1195,7 +1238,7 @@
         const extra = separarHashtags(lista(r.hashtags)).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
         S.hashtags = [...fijos, ...extra].map(t => ({ t, on: true }));
       }
-      S.textosListos = true;
+      S.textosListos = !faltanTextos().length;
       guardar();
       pintarEstadoTextos();
       if (S.paso === 3) pintarPaso3();
@@ -1426,12 +1469,26 @@
 
     function pintarEstadoTextos() {
       const el = $('estado-textos');
-      if (!clave() && !S.textosListos) { el.innerHTML = 'Los textos se arman en el paso siguiente.'; }
+      const faltan = faltanTextos();
+      if (!clave() && faltan.length) { el.innerHTML = 'Los textos se arman en el paso siguiente.'; }
       else if (generandoTextos) el.innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Escribiendo los textos…';
-      else if (S.textosListos) el.innerHTML = '<span class="ok">✓ Textos listos</span>' +
-        (tiempos.gancho != null ? ` <small>· gancho en ${tiempos.gancho} s${tiempos.resto != null ? ` · resto en ${tiempos.resto} s` : ''}</small>` : '');
+      else if (!faltan.length) el.innerHTML = '<span class="ok">✓ Textos listos</span>' +
+        (tiempos.gancho != null || tiempos.resto != null
+          ? ` <small>${tiempos.gancho != null ? `· título en ${tiempos.gancho} s ` : ''}${tiempos.resto != null ? `· texto en ${tiempos.resto} s` : ''}</small>` : '');
+      else if (errorTextos.gancho || errorTextos.resto) el.innerHTML = '<span style="color:var(--error)">Faltan textos: se pueden generar en el paso siguiente.</span>';
       else el.innerHTML = '';
-      $('textos-cargando').hidden = !generandoTextos;
+      // Paso 3: botón ✨ Generar y error de cada parte
+      document.querySelectorAll('[data-gen]').forEach(b => {
+        const p = b.dataset.gen;
+        b.disabled = generando[p];
+        b.innerHTML = generando[p] ? '<span class="spin"></span>Escribiendo…' : '✨ Generar';
+      });
+      document.querySelectorAll('[data-err]').forEach(d => {
+        const m = errorTextos[d.dataset.err];
+        d.textContent = m; d.hidden = !m;
+      });
+      $('in-titulo').placeholder = generando.gancho ? 'Gemini está escribiendo el título…' : 'Escribilo o tocá ✨ Generar';
+      $('in-copy').placeholder = generando.resto ? 'Gemini está escribiendo el texto…' : 'Escribilo vos o tocá ✨ Generar para que lo escriba Gemini.';
     }
 
     // =====================================================================
@@ -1869,7 +1926,8 @@
         if (!S.ideaFoto.trim() && !S.historia.trim() && !fotoRef) {
           toast('Contá aunque sea en una línea qué querés publicar'); $('idea-foto').focus(); return;
         }
-        S.textosListos = false; S.titulos = []; S.bajadas = []; S.copys = [];
+        S.textosListos = false; S.titulos = []; S.bajadas = []; S.copys = []; S.copy = ''; S.alt = '';
+        errorTextos.gancho = errorTextos.resto = '';
         const propia = !!fotoRef;
         irA(2);
         if (propia) { historial = [fotoRef]; ponerFoto(fotoRef); }
@@ -1923,8 +1981,9 @@
       $('btn-copiar-abrir-foto').addEventListener('click', () => enviarAGemini($('prompt-foto').textContent, !!fotoRef));
       $('btn-a-publicar').addEventListener('click', () => {
         irA(3);
-        if (!S.textosListos && !generandoTextos && clave()) generarTextos();
-        if (!S.textosListos && !clave()) abrirModal('modal-gemini-textos');
+        const faltan = faltanTextos();
+        if (faltan.length && clave()) generarTextos(faltan);
+        if (faltan.length && !clave()) abrirModal('modal-gemini-textos');
       });
 
       // Paso 3
@@ -1972,6 +2031,7 @@
       $('in-alt').addEventListener('input', e => { S.alt = e.target.value; guardar(); });
       $('btn-copiar-alt').addEventListener('click', async () => { await copiar(S.alt); toast('Texto alternativo copiado'); });
       $('btn-regenerar').addEventListener('click', () => generarTextos());
+      document.querySelectorAll('[data-gen]').forEach(b => b.addEventListener('click', () => generarTextos([b.dataset.gen])));
       $('btn-textos-app').addEventListener('click', () => abrirModal('modal-gemini-textos'));
       $('btn-copiar-abrir-textos').addEventListener('click', () => enviarAGemini(pedidoTextosApp(), false));
       $('btn-usar-respuesta').addEventListener('click', () => {
@@ -2046,6 +2106,8 @@
       pintarPaso1();
       irA(S.paso === 3 && !foto ? 2 : S.paso);
       document.fonts.ready.then(() => { if (S.paso === 3) pintarStage(); });
+      // Si un pedido de textos quedó cortado (se cerró la app), se completa solo
+      if (S.paso === 3 && foto && clave() && faltanTextos().length) generarTextos(faltanTextos());
       if (!clave()) setTimeout(() => { if (!localStorage.getItem('bm_bienvenida')) { localStorage.setItem('bm_bienvenida', '1'); abrirModal('modal-config'); } }, 500);
     }
     arrancar();
