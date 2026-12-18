@@ -229,6 +229,13 @@
     .galeria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     .galeria button { border: 0; padding: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 3 / 4; }
     .galeria img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .galeria button { background: var(--crema-2); position: relative; }
+    .galeria button:has(img[hidden])::after, .galeria button.cargando::after {
+      content: ''; position: absolute; left: calc(50% - 13px); top: calc(50% - 13px); width: 26px; height: 26px;
+      border-radius: 50%; border: 3px solid var(--linea); border-top-color: var(--choco); animation: girar 1s linear infinite; }
+    .galeria button.cargando img { opacity: .45; }
+    .galeria button.sin-mini::after { animation: none; border: 0; content: '🌳'; font-size: 22px; width: auto; height: auto; left: calc(50% - 11px); }
+    .galeria-aviso { grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: var(--gris); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .prompt-box { white-space: pre-wrap; font-size: 12.5px; background: var(--crema-2); border: 1.5px solid var(--linea); border-radius: 12px; padding: 8px 10px; max-height: 110px; overflow: auto; }
 
     /* Cámara */
@@ -728,7 +735,7 @@
     const MADERAS = window.BM_MADERAS || [];
     const PRODUCTOS = window.BM_PRODUCTOS || [];
     const ESTILO = window.BM_ESTILO_FOTO;
-    const FOTOS = window.BM_FOTOS || [];
+    const GALERIA_URL = (window.BM_GALERIA_URL || '').trim();
 
     const DISENOS = [
       { id: 'chocolate', label: 'Chocolate', espacio: 'centro' },
@@ -1605,6 +1612,58 @@
     }
 
     // =====================================================================
+    // GALERÍA DESDE DRIVE (lee la carpeta a través del Apps Script)
+    // =====================================================================
+    async function pedirGaleria(params) {
+      const r = await fetch(GALERIA_URL + '?' + new URLSearchParams(params), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const j = await r.json();
+      if (j.error) throw new Error(j.error);
+      return j;
+    }
+    const aDataURL = j => `data:${j.tipo};base64,${j.datos}`;
+
+    let galeriaPedido = 0;
+    async function cargarGaleria() {
+      const g = $('galeria'), n = ++galeriaPedido;
+      const aviso = html => { g.innerHTML = `<div class="galeria-aviso">${html}</div>`; };
+      if (!GALERIA_URL) { aviso('Falta conectar la carpeta de Drive.'); return; }
+      if (!g.querySelector('[data-drive]')) aviso('<span class="spin"></span>Buscando fotos en Drive…');
+      let fotos;
+      try { fotos = (await pedirGaleria({ accion: 'lista' })).fotos || []; }
+      catch (err) {
+        console.error(err);
+        aviso('No pude leer la carpeta de Drive.<br><button class="mini-btn" data-reintentar>Probar de nuevo</button>');
+        return;
+      }
+      if (n !== galeriaPedido) return;
+      if (!fotos.length) { aviso('La carpeta de Drive está vacía. Subí fotos a la carpeta de la galería y van a aparecer acá.'); return; }
+      g.innerHTML = fotos.map(f => `<button data-drive="${esc(f.id)}" title="${esc(f.nombre)}"><img alt="${esc(f.nombre)}" hidden></button>`).join('');
+      // Miniaturas: primero las guardadas en este celular, después las que faltan (de a 6)
+      const faltan = [];
+      for (const f of fotos) {
+        const img = g.querySelector(`[data-drive="${CSS.escape(f.id)}"] img`);
+        const guardada = await idbGet('mini:' + f.id);
+        if (guardada) { img.src = guardada; img.hidden = false; } else faltan.push([f.id, img]);
+      }
+      const trabajar = async () => {
+        while (faltan.length && n === galeriaPedido) {
+          const [fid, img] = faltan.shift();
+          try {
+            const src = aDataURL(await pedirGaleria({ accion: 'mini', id: fid }));
+            img.src = src; img.hidden = false; idbSet('mini:' + fid, src);
+          } catch (err) { console.error(err); img.closest('button').classList.add('sin-mini'); }
+        }
+      };
+      await Promise.all(Array.from({ length: 6 }, trabajar));
+    }
+
+    async function fotoDeDrive(id) {
+      const j = await pedirGaleria({ accion: 'foto', id });
+      return await reducirImagen(aDataURL(j), 1600, 0.92);
+    }
+
+    // =====================================================================
     // MODALES
     // =====================================================================
     function abrirModal(id) {
@@ -1616,9 +1675,7 @@
         if (foto) $('retoque-img').src = foto;
         fotoComoDataURL().then(prepararArchivo);
       }
-      if (id === 'modal-galeria' && !$('galeria').children.length) {
-        $('galeria').innerHTML = FOTOS.map(f => `<button data-foto="assets/fotos/${esc(f.archivo)}" title="${esc(f.label)}"><img loading="lazy" src="assets/fotos/mini/${esc(f.archivo)}" alt="${esc(f.label)}"></button>`).join('');
-      }
+      if (id === 'modal-galeria') cargarGaleria();
       if (id === 'modal-config') pintarConfig();
       $(id).hidden = false;
     }
@@ -1778,9 +1835,16 @@
         else { ponerFoto(img); toast('Foto cargada'); }
       });
       $('btn-galeria').addEventListener('click', () => abrirModal('modal-galeria'));
-      $('galeria').addEventListener('click', e => {
-        const b = e.target.closest('[data-foto]'); if (!b) return;
-        ponerFoto(b.dataset.foto); cerrarModales();
+      $('galeria').addEventListener('click', async e => {
+        if (e.target.closest('[data-reintentar]')) { cargarGaleria(); return; }
+        const b = e.target.closest('[data-drive]'); if (!b || b.classList.contains('cargando')) return;
+        b.classList.add('cargando');
+        try {
+          const img = await fotoDeDrive(b.dataset.drive);
+          ponerFoto(img); cerrarModales(); toast('Foto cargada');
+        } catch (err) {
+          console.error(err); toast('No pude traer esa foto de Drive. Probá de nuevo.', 3500);
+        } finally { b.classList.remove('cargando'); }
       });
       $('btn-gemini-app').addEventListener('click', () => abrirModal('modal-gemini-foto'));
       $('foto-error').addEventListener('click', e => {

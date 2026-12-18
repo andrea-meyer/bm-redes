@@ -186,37 +186,9 @@ window.BM_RETOQUES = [
 ];
 
 // -------------------------------------------------------------------------
-// FOTOS DE LA MARCA (para usar sin generar). Archivos en assets/fotos/
-// y su miniatura en assets/fotos/mini/ (mismo nombre).
+// GALERÍA "FOTOS DE LA MARCA": sale de una carpeta de Google Drive de Buena
+// Madera (la de las fotos retocadas). Lo que se sube ahí aparece en la app para las dos.
+// La app solo LEE esa carpeta (a través de un Apps Script); nunca sube nada.
+// Pegá entre las comillas la dirección del Apps Script (termina en /exec).
 // -------------------------------------------------------------------------
-window.BM_FOTOS = [
-  { archivo: 'cocina-granito-1.webp',        label: 'Cocina granito 1' },
-  { archivo: 'cocina-granito-2.webp',        label: 'Cocina granito 2' },
-  { archivo: 'asado-sobre-tabla.webp',       label: 'Asado sobre tabla' },
-  { archivo: 'asado-mesada.webp',            label: 'Asado en la mesada' },
-  { archivo: 'detalle-tabla-logo.webp',      label: 'Detalle con logo' },
-  { archivo: 'tabla-mesa-madera.webp',       label: 'Tabla en la mesa' },
-  { archivo: 'taller-sierra-bloques.webp',   label: 'Sierra y bloques' },
-  { archivo: 'taller-listones.webp',         label: 'Listones' },
-  { archivo: 'artesano-en-el-taller.webp',   label: 'Javier en el taller' },
-  { archivo: 'taller-tabla-en-proceso.webp', label: 'Tabla en proceso' },
-  { archivo: 'encolado-prensas.webp',        label: 'Encolado' },
-  { archivo: 'banco-de-trabajo.webp',        label: 'Banco de trabajo' },
-  { archivo: 'tablas-terminadas-patio.webp', label: 'Tablas terminadas' },
-  { archivo: 'detalle-vetas.webp',           label: 'Detalle' },
-  { archivo: 'tabla-picada-vino.webp',       label: 'Picada y vino' },
-  { archivo: 'tabla-en-la-cocina.webp',      label: 'En la cocina' },
-  { archivo: 'cocina-ventana-1.webp',        label: 'Cocina 1' },
-  { archivo: 'cocina-ventana-2.webp',        label: 'Cocina 2' },
-  { archivo: 'cocina-moderna.webp',          label: 'Cocina moderna' },
-  { archivo: 'tabla-hojas-1.webp',           label: 'Tabla y hojas 1' },
-  { archivo: 'tabla-hojas-2.webp',           label: 'Tabla y hojas 2' },
-  { archivo: 'tabla-hojas-3.webp',           label: 'Tabla y hojas 3' },
-  { archivo: 'tablas-sobre-pano.webp',       label: 'Tablas en paño' },
-  { archivo: 'cera-de-abeja.webp',           label: 'Cera de abejas' },
-  { archivo: 'guia-de-cuidado.webp',         label: 'Guía de cuidado' },
-  { archivo: 'sello-grabado.webp',           label: 'Sello' },
-  { archivo: 'sellos-de-bronce.webp',        label: 'Sellos de bronce' },
-  { archivo: 'tabla-de-viaje-londres.webp',  label: 'De viaje' },
-  { archivo: 'instagram-celular.webp',       label: 'Instagram' }
-];
+window.BM_GALERIA_URL = 'https://script.google.com/macros/s/AKfycbwLCEm_szp_X_zuSLWNyUyrUw1c7u1P1Oj64rw6BzU1WYN2bRC0K64gVPum1zyOBsvREQ/exec';
