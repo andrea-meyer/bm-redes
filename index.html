@@ -1187,9 +1187,8 @@
             contents: [{ role: 'user', parts: await partesTextos(parte) }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: esquemaTextos(parte), temperature: 1 }
           };
-          // El gancho va primero al modelo liviano; el resto, al de textos con el liviano de respaldo
-          const orden = parte === 'gancho' ? [modeloLiviano(), modelos().texto] : [modelos().texto, modeloLiviano()];
-          const j = await carrera(orden, cuerpo, parte === 'gancho' ? 12000 : 20000);
+          // Las dos partes van primero al modelo liviano (mucho más rápido); el de textos queda de respaldo
+          const j = await carrera([modeloLiviano(), modelos().texto], cuerpo, parte === 'gancho' ? 12000 : 15000);
           tiempos[parte] = Math.round((performance.now() - inicio) / 1000);
           aplicarTextos(parsearJSON(textoDeRespuesta(j))); // cada parte se muestra apenas llega
         } catch (e) {

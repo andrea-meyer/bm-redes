@@ -147,7 +147,7 @@ window.BM_ESTILO_FOTO = {
   // Estilo tomado de las fotos retocadas de la marca: interiores cálidos y en penumbra,
   // mesada de granito oscuro, luz baja de lámparas, maderas con mucho color.
   base: 'Photorealistic editorial photograph for an artisan woodworking brand from Argentina. ' +
-        'Handcrafted cutting boards made of Argentine native hardwoods in bold stripes: deep red, honey gold, pale cream and dark brown woods, satin oiled finish. ' +
+        'Show only what the request asks for: do not add cutting boards or other wooden pieces unless they are requested. When the brand pieces appear, they are handcrafted cutting boards of Argentine native hardwoods in bold stripes (deep red, honey gold, pale cream and dark brown woods), satin oiled finish. ' +
         'Warm, moody, low-key lighting from warm under-cabinet lamps or a side window at golden hour; deep soft shadows, rich glowing wood tones, high detail on the grain. ' +
         'Settings: a modern warm kitchen with dark granite countertop, fresh herbs in pots, pepper mill and spices; or a rustic carpentry workshop with sawdust and timber; or an Argentine asado with grilled meat. ' +
         'Shallow depth of field, cinematic but natural color grading, shot on a full-frame camera, 35-50mm lens.',
@@ -166,16 +166,12 @@ window.BM_ESTILO_FOTO = {
 // IGUAL y se cambia la luz, el color y (según el estilo) el lugar.
 // -------------------------------------------------------------------------
 window.BM_RETOQUE_REGLA =
-  'IMPORTANTE: esto es una EDICIÓN de la foto adjunta, no una foto nueva. NO redibujes la pieza de madera: copiala tal cual está en la foto. ' +
-  'Tiene que quedar idéntica: el mismo contorno, los mismos cantos y las mismas esquinas tal como son (rectos o redondeados: no los cambies), el mismo espesor, las mismas medidas y proporciones, ' +
-  'la misma combinación y orden de maderas, las mismas vetas y los mismos colores. Si tiene un logo o grabado, dejalo igual, en el mismo lugar. No agregues ni quites partes (asas, canaletas, patas). ' +
-  'Tu trabajo es solo insertar la pieza en la escena pedida: cambiá lo que la rodea (fondo, superficie, objetos y luz). Si el formato pide más espacio, extendé el fondo; no estires ni deformes la pieza. ' +
-  'Resultado fotorrealista, como una foto profesional de producto, sin texto agregado y sin marcas de agua.\n' +
-  'EDIT ONLY THE SURROUNDINGS: place the original board into the requested scene. The wooden board must stay pixel-faithful to the original: same outline, same edges and corners exactly as they are (do not round or square them), same thickness, same wood stripes and grain, same engraved logo. Do not regenerate or reshape it.';
+  'Si en la foto hay una tabla u otra pieza de madera, es la protagonista: tiene que seguir en la foto, bien visible y EXACTAMENTE igual (misma forma, cantos, esquinas, maderas, vetas y logo). No la quites, no la tapes y no la redibujes; cambiá solo lo que la rodea. ' +
+  'Si no hay ninguna pieza, no agregues una: hacé solo lo que se pide. Fotorrealista, sin texto agregado.';
 
 window.BM_RETOQUES = [
   { id: 'luz',    label: '✨ Mejorar luz y color',
-    pedido: 'Mantené la misma escena y el mismo encuadre. Mejorá la luz: cálida, suave, tipo atardecer, con sombras profundas. Colores de la madera ricos e intensos, más nitidez y contraste. Ordená o quitá objetos que distraen (cables, bolsas, desorden) y prolijá el fondo.' },
+    pedido: 'Mantené la misma escena y el mismo encuadre. Mejorá la luz: cálida, suave, tipo atardecer, con sombras profundas. Colores de la madera ricos e intensos, más nitidez y contraste. Ordená el fondo y sacá lo que distrae (cables, bolsas, desorden), pero nunca la tabla.' },
   { id: 'cocina', label: '🍳 Llevar a la cocina',
     pedido: 'Llevá la pieza a una cocina moderna y cálida: mesada de granito oscuro, macetas con hierbas frescas, molinillo de pimienta, luz baja y cálida de lámparas bajo alacena, fondo desenfocado, ambiente íntimo.' },
   { id: 'asado',  label: '🔥 Con asado',
