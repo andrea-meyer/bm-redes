@@ -962,7 +962,7 @@
       ].join('\n');
     }
 
-    function pedidoTextos() {
+    function pedidoTextos(parte = 'todo') {
       const t = temaActual();
       const obj = OBJETIVOS.find(o => o.id === S.objetivo);
       const prods = sel(PRODUCTOS, S.productos).map(p => `${p.label} (${p.desc})`).join('; ');
@@ -978,22 +978,28 @@
         S.dato ? `Dato a incluir tal cual (no lo cambies): ${S.dato}.` : '',
         '',
         'Devolvé:',
-        '- titulos: 3 ganchos distintos para poner SOBRE la imagen. Máximo 6 palabras (ideal 3 a 5). Que frenen el scroll. Marcá con **dobles asteriscos** 1 o 2 palabras para destacar. Sin emojis, sin hashtags, sin punto final.',
-        '- bajadas: 3 frases muy cortas (máximo 7 palabras) que acompañan al título en la imagen, con un dato concreto (madera, técnica, beneficio). Sin emojis.',
-        '- copys: 3 versiones del texto de la publicación, distintas entre sí (una emocional, una informativa, una directa). Entre 250 y 600 caracteres cada una. La primera línea es un gancho que incluye de forma natural una palabra clave SEO. Párrafos cortos separados por una línea en blanco. Terminá con un llamado a la acción acorde al objetivo. No pongas hashtags dentro del texto.',
-        `- hashtags: entre 8 y 12 hashtags en español, mezclando de nicho y amplios. No incluyas ${MARCA.hashtagsFijos.join(' ni ')} (ya van siempre). Podés elegir de: ${MARCA.hashtagsSugeridos.join(' ')}.`,
-        '- alt: texto alternativo de la imagen para accesibilidad y SEO (máximo 120 caracteres), describiendo la foto con palabras clave.'
+        ...devolver(parte)
       ].filter(x => x !== '').join('\n');
     }
+    const DEVOLVER = {
+      titulos: '- titulos: 3 ganchos distintos para poner SOBRE la imagen. Máximo 6 palabras (ideal 3 a 5). Que frenen el scroll. Marcá con **dobles asteriscos** 1 o 2 palabras para destacar. Sin emojis, sin hashtags, sin punto final.',
+      bajadas: '- bajadas: 3 frases muy cortas (máximo 7 palabras) que acompañan al título en la imagen, con un dato concreto (madera, técnica, beneficio). Sin emojis.',
+      copys: '- copys: 3 versiones del texto de la publicación, distintas entre sí (una emocional, una informativa, una directa). Entre 250 y 600 caracteres cada una. La primera línea es un gancho que incluye de forma natural una palabra clave SEO. Párrafos cortos separados por una línea en blanco. Terminá con un llamado a la acción acorde al objetivo. No pongas hashtags dentro del texto.',
+      hashtags: `- hashtags: entre 8 y 12 hashtags en español, mezclando de nicho y amplios. No incluyas ${MARCA.hashtagsFijos.join(' ni ')} (ya van siempre). Podés elegir de: ${MARCA.hashtagsSugeridos.join(' ')}.`,
+      alt: '- alt: texto alternativo de la imagen para accesibilidad y SEO (máximo 120 caracteres), describiendo la foto con palabras clave.'
+    };
+    // Qué se pide en cada pedido: el gancho va aparte para que llegue rápido
+    const PARTES_TEXTOS = { todo: ['titulos', 'bajadas', 'copys', 'hashtags', 'alt'], gancho: ['titulos', 'bajadas'], resto: ['copys', 'hashtags', 'alt'] };
+    const devolver = parte => PARTES_TEXTOS[parte].map(k => DEVOLVER[k]);
 
     // Si hay foto propia, se le muestra a Gemini para que los textos y el alt hablen de lo que se ve
-    async function partesTextos() {
+    async function partesTextos(parte = 'todo') {
       const partes = [];
       const img = fotoRef || null;
       if (img) {
         partes.push({ inlineData: partesDataURL(await reducirImagen(img, 768, 0.85)) });
-        partes.push({ text: pedidoTextos() + '\n\nAdjunto la foto que se va a publicar: usá lo que se ve en ella (sobre todo en el alt).' });
-      } else partes.push({ text: pedidoTextos() });
+        partes.push({ text: pedidoTextos(parte) + '\n\nAdjunto la foto que se va a publicar: usá lo que se ve en ella' + (parte === 'gancho' ? '.' : ' (sobre todo en el alt).') });
+      } else partes.push({ text: pedidoTextos(parte) });
       return partes;
     }
 
@@ -1008,6 +1014,31 @@
       },
       required: ['titulos', 'bajadas', 'copys', 'hashtags', 'alt']
     };
+    function esquemaTextos(parte) {
+      const ks = PARTES_TEXTOS[parte];
+      return { type: 'OBJECT', properties: Object.fromEntries(ks.map(k => [k, ESQUEMA_TEXTOS.properties[k]])), required: ks };
+    }
+
+    // Sin "pensar": para estos textos no hace falta y es lo que más demora.
+    // Cada familia de modelos lo pide distinto: se prueba y se recuerda lo que funcionó.
+    const LS_PENSAR = 'bm_pensar_v1';
+    const OPC_PENSAR = [{ thinkingLevel: 'minimal' }, { thinkingBudget: 0 }, null];
+    async function geminiRapido(modelo, cuerpo) {
+      let guardado = {};
+      try { guardado = JSON.parse(localStorage.getItem(LS_PENSAR) || '{}'); } catch {}
+      for (let i = guardado[modelo] ?? 0; i < OPC_PENSAR.length; i++) {
+        const gc = { ...cuerpo.generationConfig };
+        if (OPC_PENSAR[i]) gc.thinkingConfig = OPC_PENSAR[i];
+        try {
+          const j = await gemini(modelo, { ...cuerpo, generationConfig: gc });
+          if (guardado[modelo] !== i) { guardado[modelo] = i; localStorage.setItem(LS_PENSAR, JSON.stringify(guardado)); }
+          return j;
+        } catch (e) {
+          if (e.status === 400 && /think/i.test(e.detalle || '') && i < OPC_PENSAR.length - 1) continue;
+          throw e;
+        }
+      }
+    }
 
     // =====================================================================
     // GENERACIÓN
@@ -1078,18 +1109,24 @@
       generandoTextos = true; pintarEstadoTextos();
       $('textos-error').hidden = true;
       try {
-        const j = await gemini(modelos().texto, {
-          systemInstruction: { parts: [{ text: sistemaTextos() }] },
-          contents: [{ role: 'user', parts: await partesTextos() }],
-          generationConfig: { responseMimeType: 'application/json', responseSchema: ESQUEMA_TEXTOS, temperature: 1 }
-        });
-        aplicarTextos(parsearJSON(textoDeRespuesta(j)));
-      } catch (e) {
-        console.error(e);
-        $('textos-error').textContent = (e instanceof SyntaxError || e.message === 'sin JSON')
-          ? 'Gemini respondió en un formato raro. Tocá “Pedir otros a Gemini”.'
-          : (e.message || 'No se pudieron generar los textos.');
-        $('textos-error').hidden = false;
+        const sistema = { parts: [{ text: sistemaTextos() }] };
+        const pedir = async parte => {
+          const j = await geminiRapido(modelos().texto, {
+            systemInstruction: sistema,
+            contents: [{ role: 'user', parts: await partesTextos(parte) }],
+            generationConfig: { responseMimeType: 'application/json', responseSchema: esquemaTextos(parte), temperature: 1 }
+          });
+          aplicarTextos(parsearJSON(textoDeRespuesta(j))); // cada parte se muestra apenas llega
+        };
+        const res = await Promise.allSettled([pedir('gancho'), pedir('resto')]);
+        const err = res.find(r => r.status === 'rejected');
+        if (err) {
+          const e = err.reason; console.error(e);
+          $('textos-error').textContent = (e instanceof SyntaxError || e.message === 'sin JSON')
+            ? 'Gemini respondió en un formato raro. Tocá “Pedir otros a Gemini”.'
+            : (e.message || 'No se pudieron generar los textos.');
+          $('textos-error').hidden = false;
+        }
       } finally {
         generandoTextos = false; pintarEstadoTextos();
       }
@@ -1115,18 +1152,21 @@
     }
 
     function aplicarTextos(r) {
+      // Puede llegar todo junto o por partes (gancho / resto): se actualiza solo lo que vino
       const lista = (x) => (Array.isArray(x) ? x : (x ? [x] : [])).map(s => String(s).trim()).filter(Boolean);
-      S.titulos = lista(r.titulos).map(t => t.replace(/[.。]+$/, ''));
-      S.bajadas = lista(r.bajadas);
-      S.copys = lista(r.copys);
-      S.alt = String(r.alt || '').trim();
-      S.titulo = S.titulos[0] || S.titulo;
-      S.bajada = S.bajadas[0] || '';
-      S.copyIdx = 0; S.copy = S.copys[0] || S.copy;
-      const fijos = MARCA.hashtagsFijos.map(normalizarHashtag);
-      const vistos = new Set(fijos.map(h => h.toLowerCase()));
-      const extra = separarHashtags(lista(r.hashtags)).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
-      S.hashtags = [...fijos, ...extra].map(t => ({ t, on: true }));
+      if ('titulos' in r) {
+        S.titulos = lista(r.titulos).map(t => t.replace(/[.。]+$/, ''));
+        S.titulo = S.titulos[0] || S.titulo;
+      }
+      if ('bajadas' in r) { S.bajadas = lista(r.bajadas); S.bajada = S.bajadas[0] || ''; }
+      if ('copys' in r) { S.copys = lista(r.copys); S.copyIdx = 0; S.copy = S.copys[0] || S.copy; }
+      if ('alt' in r) S.alt = String(r.alt || '').trim();
+      if ('hashtags' in r) {
+        const fijos = MARCA.hashtagsFijos.map(normalizarHashtag);
+        const vistos = new Set(fijos.map(h => h.toLowerCase()));
+        const extra = separarHashtags(lista(r.hashtags)).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
+        S.hashtags = [...fijos, ...extra].map(t => ({ t, on: true }));
+      }
       S.textosListos = true;
       guardar();
       pintarEstadoTextos();
