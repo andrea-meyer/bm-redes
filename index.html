@@ -881,13 +881,18 @@
 
     async function gemini(modelo, cuerpo) {
       let r;
-      try {
-        r = await fetch(`${API}/models/${encodeURIComponent(modelo)}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave() },
-          body: JSON.stringify(cuerpo)
-        });
-      } catch { throw new ErrorGemini('No hay conexión con Gemini. Revisá internet.', 0); }
+      const enviar = () => fetch(`${API}/models/${encodeURIComponent(modelo)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': clave() },
+        body: JSON.stringify(cuerpo)
+      });
+      try { r = await enviar(); }
+      catch {
+        // Un corte momentáneo (cambio de wifi a datos, app en segundo plano): se reintenta una vez
+        await new Promise(res => setTimeout(res, 1500));
+        try { r = await enviar(); }
+        catch { throw new ErrorGemini('No pude comunicarme con Gemini. Probá con datos móviles o de nuevo en unos segundos.', 0); }
+      }
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new ErrorGemini(mensajeError(r.status, j), r.status, j?.error?.message || '');
       return j;
