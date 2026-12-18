@@ -92,7 +92,7 @@
     .pasos button.activo { color: var(--crema); border-bottom-color: var(--miel); }
     .pasos button:disabled { cursor: default; }
 
-    main { max-width: 1100px; margin: 0 auto; padding: 16px 14px 120px; }
+    main { max-width: 1100px; margin: 0 auto; padding: 16px 14px 48px; }
     .pantalla h1 { font-size: 26px; color: var(--choco); margin-bottom: 4px; }
     .sub { color: var(--gris); font-size: 13.5px; margin: 0 0 14px; }
 
@@ -119,6 +119,7 @@
     .chip {
       border: 1.5px solid var(--linea); background: var(--crema-2); border-radius: 999px;
       padding: 7px 12px; font-size: 13px; font-weight: 600; line-height: 1.2;
+      max-width: 100%; overflow-wrap: anywhere; text-align: left;
     }
     .chip.activo { background: var(--choco); border-color: var(--choco); color: var(--crema); }
     .chip.off { opacity: .45; text-decoration: line-through; }
@@ -198,21 +199,18 @@
     .m-sello::before { content: ''; position: absolute; left: 10%; right: 10%; top: 8%; height: 55%; background: #b08a66; }
     .m-sello::after { content: ''; position: absolute; left: 10%; width: 50%; bottom: 14%; height: 6px; background: #111; }
     .m-limpia { background: linear-gradient(#a8835f, #6d4b33); }
-    .m-limpia::after { content: ''; position: absolute; right: 8%; top: 8%; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; }
+    .m-limpia::after { content: ''; position: absolute; left: calc(50% - 10px); top: 10%; width: 16px; height: 16px; border: 2px solid #fff; border-radius: 50%; }
 
     .copy-area { min-height: 190px; font-size: 14px; }
     .contador { font-size: 12px; color: var(--gris); text-align: right; margin-top: 4px; }
     .contador.alto { color: var(--error); }
 
-    .acciones {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
-      background: rgba(243,233,214,.96); backdrop-filter: blur(6px);
-      border-top: 1px solid var(--linea);
-      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
-      display: flex; gap: 8px; justify-content: center;
-    }
-    .acciones .btn { flex: 1; max-width: 420px; }
-    .acciones .btn-sec { flex: 0 0 auto; }
+    /* Botones Copiar / Descargar: debajo de la vista previa y al final (no fijos a la ventana) */
+    .acciones-prev { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+    .acciones-prev .btn { flex: 1; max-width: 420px; padding: 10px 16px; font-size: 14px; white-space: nowrap; }
+    .acciones-prev .btn-sec { flex: 0 0 auto; }
+    /* Nada puede ensanchar la página hacia los costados */
+    main { overflow-x: clip; }
 
     /* Modales */
     .modal { position: fixed; inset: 0; z-index: 60; background: rgba(43,26,18,.55); display: flex; align-items: flex-end; justify-content: center; }
@@ -257,7 +255,7 @@
       .foto-layout { grid-template-columns: 400px minmax(0, 1fr); align-items: start; }
       .pub-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
       .preview-col { position: sticky; top: 100px; z-index: 5; }
-      .stage-area { height: calc(100vh - 220px); }
+      .stage-area { height: calc(100vh - 290px); }
       .temas { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
 
@@ -335,9 +333,9 @@
     .d-limpia { background: #1a120c; color: #fff; }
     .d-limpia .ph { inset: 0; }
     .d-limpia .velo { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 20%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); }
-    .d-limpia .sello-esq { position: absolute; left: 50%; transform: translateX(-50%); width: 240px; }
-    .f-historia.d-limpia .sello-esq { top: 220px; }
-    .f-feed.d-limpia .sello-esq { top: 56px; width: 210px; }
+    /* El logo se puede arrastrar: left/top (centro del logo, en %) van en línea desde S.logo */
+    .d-limpia .sello-esq { position: absolute; transform: translate(-50%, -50%); width: 240px; cursor: grab; touch-action: none; user-select: none; -webkit-user-drag: none; }
+    .f-feed.d-limpia .sello-esq { width: 210px; }
     .d-limpia .txt { position: absolute; left: 72px; right: 72px; }
     .f-historia.d-limpia .txt { bottom: 290px; }
     .f-feed.d-limpia .txt { bottom: 76px; }
@@ -507,7 +505,11 @@
               <div id="stage"></div>
             </div>
           </div>
-          <div class="drag-hint">Arrastrá la foto para acomodar el encuadre</div>
+          <div class="drag-hint" id="drag-hint">Arrastrá la foto para acomodar el encuadre</div>
+          <div class="acciones-prev">
+            <button class="btn btn-sec" data-copiar>Copiar texto</button>
+            <button class="btn btn-pri" data-descargar><span class="lbl-descargar">Guardar / Compartir</span></button>
+          </div>
         </div>
 
         <div>
@@ -516,7 +518,10 @@
               <button data-formato="historia">Historia</button>
               <button data-formato="feed">Feed</button>
             </div>
-            <button class="mini-btn" id="btn-volver-foto">← Cambiar foto</button>
+            <div class="fila">
+              <button class="mini-btn" id="btn-retocar-3">✨ Retocar foto</button>
+              <button class="mini-btn" id="btn-volver-foto">← Cambiar foto</button>
+            </div>
           </div>
 
           <div class="campo">
@@ -577,17 +582,16 @@
               <button class="mini-btn" id="btn-textos-app">✨ Usar la app de Gemini</button>
             </div>
           </div>
-          <button class="btn btn-sec btn-full" data-nueva style="margin-top:16px">＋ Hacer otra publicación</button>
+          <div class="acciones-prev" style="margin-top:16px">
+            <button class="btn btn-sec" data-copiar>Copiar texto</button>
+            <button class="btn btn-pri" data-descargar><span class="lbl-descargar">Guardar / Compartir</span></button>
+          </div>
+          <button class="btn btn-sec btn-full" data-nueva style="margin-top:12px">＋ Hacer otra publicación</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Barra de acciones del paso 3 -->
-  <div class="acciones" id="acciones" hidden>
-    <button class="btn btn-sec" id="btn-copiar">Copiar texto</button>
-    <button class="btn btn-pri" id="btn-descargar"><span id="lbl-descargar">Descargar imagen</span></button>
-  </div>
 
   <!-- ===================== MODAL CONFIGURACIÓN ===================== -->
   <div class="modal" id="modal-config" hidden>
@@ -821,6 +825,7 @@
       formato: 'historia',
       diseno: 'chocolate',
       encuadre: { x: 50, y: 50 },
+      logo: null,
       titulos: [], titulo: '',
       bajadas: [], bajada: '',
       copys: [], copyIdx: 0, copy: '',
@@ -1092,6 +1097,20 @@
       const t = String(h || '').trim().replace(/^#+/, '').replace(/[\s.,;]+/g, '');
       return t ? '#' + t : '';
     }
+    // Separa cualquier texto en hashtags sueltos: "#A #B", "#A''#B", "A, B" → ['#A', '#B']
+    function separarHashtags(x) {
+      const texto = (Array.isArray(x) ? x : [x]).map(s => String(s || '')).join(' ');
+      return (texto.match(/[\p{L}\p{N}_]+/gu) || []).map(w => '#' + w);
+    }
+    // Arregla borradores viejos donde varios hashtags quedaron pegados en uno solo
+    function repararHashtags(lista) {
+      const vistos = new Set(), out = [];
+      (lista || []).forEach(h => separarHashtags(h.t).forEach(t => {
+        const k = t.toLowerCase(); if (vistos.has(k)) return;
+        vistos.add(k); out.push({ t, on: h.on !== false });
+      }));
+      return out;
+    }
 
     function aplicarTextos(r) {
       const lista = (x) => (Array.isArray(x) ? x : (x ? [x] : [])).map(s => String(s).trim()).filter(Boolean);
@@ -1104,7 +1123,7 @@
       S.copyIdx = 0; S.copy = S.copys[0] || S.copy;
       const fijos = MARCA.hashtagsFijos.map(normalizarHashtag);
       const vistos = new Set(fijos.map(h => h.toLowerCase()));
-      const extra = lista(r.hashtags).map(normalizarHashtag).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
+      const extra = separarHashtags(lista(r.hashtags)).filter(h => h && !vistos.has(h.toLowerCase()) && vistos.add(h.toLowerCase()));
       S.hashtags = [...fijos, ...extra].map(t => ({ t, on: true }));
       S.textosListos = true;
       guardar();
@@ -1118,6 +1137,7 @@
     function ponerFoto(src) {
       foto = src;
       S.encuadre = { x: 50, y: 50 };
+      S.logo = null; // foto nueva: el logo vuelve a su lugar
       guardar(); guardarFoto();
       pintarPaso2();
       if (S.paso === 3) pintarStage();
@@ -1265,7 +1285,6 @@
         const n = +b.dataset.paso;
         b.classList.toggle('activo', n === paso);
       });
-      $('acciones').hidden = paso !== 3;
       if (paso === 2) pintarPaso2();
       if (paso === 3) pintarPaso3();
       window.scrollTo({ top: 0 });
@@ -1378,12 +1397,24 @@
           <div class="pie"><span class="usuario">${usu}</span><span>Hecho a mano</span></div>`;
       } else {
         html = `<div class="ph" id="st-ph">${img}</div><div class="velo"></div>
-          <img class="sello-esq" src="assets/logo/sello-blanco.png" alt="">
+          <img class="sello-esq" id="st-logo" src="assets/logo/sello-blanco.png" alt="" draggable="false" style="${estiloLogo()}">
           <div class="txt" id="st-txt">${tit}${baj}${usu ? `<div class="pie usuario">${usu}</div>` : ''}</div>`;
       }
       st.innerHTML = html;
+      $('drag-hint').textContent = S.diseno === 'limpia'
+        ? 'Arrastrá la foto para encuadrar · arrastrá el logo para moverlo'
+        : 'Arrastrá la foto para acomodar el encuadre';
       ajustarTitulo();
       escalarStage();
+    }
+
+    // Logo de "Foto limpia": posición del centro en % del lienzo. Sin mover: centrado arriba.
+    function posLogo() {
+      return S.logo || { x: 50, y: S.formato === 'feed' ? 11.5 : 17.5 };
+    }
+    function estiloLogo() {
+      const p = posLogo();
+      return `left:${p.x}%;top:${p.y}%`;
     }
 
     // Achica el título hasta que entre en su lugar
@@ -1426,6 +1457,7 @@
       $('in-bajada').value = S.bajada;
       $('in-copy').value = S.copy;
       $('in-alt').value = S.alt;
+      S.hashtags = repararHashtags(S.hashtags);
       pintarOpciones();
       pintarPalabras();
       pintarHashtags();
@@ -1482,8 +1514,18 @@
     // ---- Arrastrar para encuadrar ----
     function activarArrastre() {
       const frame = $('stage-frame');
-      let ini = null;
+      let ini = null, logo = null;
       frame.addEventListener('pointerdown', e => {
+        // Primero: ¿tocó el logo? Entonces se mueve el logo, no la foto
+        const lg = e.target.closest && e.target.closest('#st-logo');
+        if (lg) {
+          const r = frame.getBoundingClientRect(), p = posLogo();
+          logo = { x: e.clientX, y: e.clientY, lx: p.x, ly: p.y, w: r.width, h: r.height, el: lg };
+          lg.style.cursor = 'grabbing';
+          frame.setPointerCapture(e.pointerId);
+          e.preventDefault();
+          return;
+        }
         const ph = $('st-ph'); if (!ph || !foto) return;
         const r = ph.getBoundingClientRect();
         if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
@@ -1491,6 +1533,15 @@
         frame.setPointerCapture(e.pointerId);
       });
       frame.addEventListener('pointermove', e => {
+        if (logo) {
+          let x = logo.lx + (e.clientX - logo.x) / logo.w * 100;
+          let y = logo.ly + (e.clientY - logo.y) / logo.h * 100;
+          x = Math.max(10, Math.min(90, x)); y = Math.max(6, Math.min(94, y));
+          if (Math.abs(x - 50) < 2.5) x = 50; // se "imanta" al centro
+          S.logo = { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 };
+          logo.el.style.left = S.logo.x + '%'; logo.el.style.top = S.logo.y + '%';
+          return;
+        }
         if (!ini) return;
         const dx = (e.clientX - ini.x) / ini.w * 100 * 1.6;
         const dy = (e.clientY - ini.y) / ini.h * 100 * 1.6;
@@ -1498,7 +1549,10 @@
         const img = document.querySelector('#st-ph img');
         if (img) img.style.objectPosition = `${S.encuadre.x}% ${S.encuadre.y}%`;
       });
-      const fin = () => { if (ini) { ini = null; guardar(); } };
+      const fin = () => {
+        if (logo) { logo.el.style.cursor = ''; logo = null; guardar(); }
+        if (ini) { ini = null; guardar(); }
+      };
       frame.addEventListener('pointerup', fin);
       frame.addEventListener('pointercancel', fin);
     }
@@ -1524,7 +1578,9 @@
     const modoCompartir = puedeCompartir && esMovil;
 
     async function descargar() {
-      const b = $('btn-descargar'); b.disabled = true;
+      const bs = document.querySelectorAll('[data-descargar]');
+      if ([...bs].some(x => x.disabled)) return;
+      bs.forEach(x => x.disabled = true);
       toast('Preparando la imagen…');
       const fecha = new Date().toISOString().slice(0, 10);
       const nombre = `BuenaMadera-${S.formato === 'feed' ? 'FEED' : 'HISTORIA'}-${fecha}-${Date.now() % 10000}.jpg`;
@@ -1550,7 +1606,7 @@
       } catch (e) {
         console.error(e);
         toast('No se pudo generar la imagen. Probá de nuevo.');
-      } finally { b.disabled = false; }
+      } finally { bs.forEach(x => x.disabled = false); }
     }
 
     // =====================================================================
@@ -1779,8 +1835,8 @@
         const h = S.hashtags[+b.dataset.hash]; h.on = !h.on; guardar(); pintarHashtags(); pintarContador();
       });
       const sumarHashtag = () => {
-        const t = normalizarHashtag($('in-hashtag').value); if (!t) return;
-        if (!S.hashtags.some(h => h.t.toLowerCase() === t.toLowerCase())) S.hashtags.push({ t, on: true });
+        const nuevos = separarHashtags($('in-hashtag').value); if (!nuevos.length) return;
+        nuevos.forEach(t => { if (!S.hashtags.some(h => h.t.toLowerCase() === t.toLowerCase())) S.hashtags.push({ t, on: true }); });
         $('in-hashtag').value = ''; guardar(); pintarHashtags(); pintarContador();
       };
       $('btn-hashtag').addEventListener('click', sumarHashtag);
@@ -1797,9 +1853,14 @@
         } catch { toast('No pude leer la respuesta. Copiá todo lo que respondió Gemini.', 3500); }
       });
 
-      $('btn-copiar').addEventListener('click', async () => { await copiar(textoFinal()); toast('Texto copiado · pegalo en tu publicación'); });
-      $('btn-descargar').addEventListener('click', descargar);
-      if (modoCompartir) $('lbl-descargar').textContent = 'Guardar / Compartir';
+      document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', async () => { await copiar(textoFinal()); toast('Texto copiado · pegalo en tu publicación'); }));
+      document.querySelectorAll('[data-descargar]').forEach(b => b.addEventListener('click', descargar));
+      if (modoCompartir) document.querySelectorAll('.lbl-descargar').forEach(l => l.textContent = 'Guardar / Compartir');
+      $('btn-retocar-3').addEventListener('click', () => {
+        irA(2);
+        const caja = $('caja-retoque');
+        if (caja && !caja.hidden) setTimeout(() => caja.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      });
 
       // Barra superior
       $('btn-config').addEventListener('click', () => abrirModal('modal-config'));
