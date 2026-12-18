@@ -240,6 +240,9 @@
       content: ''; position: absolute; left: calc(50% - 13px); top: calc(50% - 13px); width: 26px; height: 26px;
       border-radius: 50%; border: 3px solid var(--linea); border-top-color: var(--choco); animation: girar 1s linear infinite; }
     .galeria button.cargando img { opacity: .45; }
+    .galeria button.es-gif::before { content: 'GIF'; position: absolute; left: 6px; top: 6px; z-index: 1; background: rgba(0,0,0,.65); color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px; letter-spacing: .05em; }
+    #stage.capa, #stage.capa .ph { background: transparent !important; }
+    #stage.capa .ph img { visibility: hidden; }
     .galeria button.sin-mini::after { animation: none; border: 0; content: '🌳'; font-size: 22px; width: auto; height: auto; left: calc(50% - 11px); }
     .galeria-aviso { grid-column: 1 / -1; text-align: center; padding: 26px 10px; color: var(--gris); font-size: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .prompt-box { white-space: pre-wrap; font-size: 12.5px; background: var(--crema-2); border: 1.5px solid var(--linea); border-radius: 12px; padding: 8px 10px; max-height: 110px; overflow: auto; }
@@ -595,6 +598,7 @@
               <button class="mini-btn" id="btn-textos-app">✨ Usar la app de Gemini</button>
             </div>
           </div>
+          <button class="btn btn-pri btn-full" data-video hidden style="margin-top:16px">🎬 Guardar video</button>
           <div class="acciones-prev" style="margin-top:16px">
             <button class="btn btn-sec" data-copiar>Copiar texto</button>
             <button class="btn btn-pri" data-descargar><span class="lbl-descargar">Guardar / Compartir</span></button>
@@ -960,7 +964,7 @@
         `Escena: ${S.ideaFoto || temaActual().ejemploFoto}.`,
         prods ? `Pieza: ${prods}` : '',
         mads ? `Maderas: ${mads}` : '',
-        fotoRef ? 'La foto adjunta es la pieza REAL: copiala tal cual, sin rediseñarla. Mismo contorno, mismos cantos y esquinas tal como son, mismo espesor, mismas maderas, vetas y colores, y el mismo logo o grabado si lo tiene. Lo único nuevo es la escena alrededor.' : '',
+        fotoRef ? 'Si la foto adjunta muestra una tabla u otra pieza, es la pieza REAL: copiala tal cual, sin rediseñarla. Mismo contorno, mismos cantos y esquinas tal como son, mismo espesor, mismas maderas, vetas y colores, y el mismo logo o grabado si lo tiene. Lo único nuevo es la escena alrededor.' : '',
         cambio ? `Cambio pedido: ${cambio}.` : '',
         '',
         `Style: ${ESTILO.base}`,
@@ -1253,11 +1257,12 @@
       S.logo = null; // foto nueva: el logo vuelve a su lugar
       guardar(); guardarFoto();
       pintarPaso2();
-      if (S.paso === 3) pintarStage();
+      if (S.paso === 3) pintarPaso3();
     }
 
     async function fotoComoDataURL() {
       if (!foto) return null;
+      if (foto.startsWith('data:image/gif')) return await reducirImagen(foto, 1600, 0.92);
       if (foto.startsWith('data:')) return foto;
       const b = await (await fetch(foto)).blob();
       return await reducirImagen(b, 1600, 0.92);
@@ -1342,8 +1347,9 @@
     function pedidoRetoque() {
       const r = retoqueActual();
       const ratio = S.formato === 'feed' ? 'vertical 3:4' : 'vertical 9:16';
-      return [`Retocá esta foto para el Instagram de Buena Madera, un taller artesanal argentino de tablas de madera.`,
-        r.pedido, window.BM_RETOQUE_REGLA, `Formato ${ratio}.`].join('\n');
+      // Corto y con la tabla primero: con pedidos largos, Gemini llegó a devolver la foto sin la tabla
+      return [`Generá una imagen editando esta foto. ${window.BM_RETOQUE_REGLA}`,
+        r.pedido, `Formato ${ratio}.`].join('\n\n');
     }
 
     function chipsRetoque() {
@@ -1593,6 +1599,7 @@
       pintarFormato();
       pintarEstadoTextos();
       pintarStage();
+      document.querySelectorAll('[data-video]').forEach(b => { b.hidden = !esAnimada(); });
     }
 
     function pintarOpciones() {
@@ -1738,6 +1745,176 @@
     }
 
     // =====================================================================
+    // VIDEO (GIF animado + diseño encima → MP4 para Instagram)
+    // =====================================================================
+    const esAnimada = () => !!foto && foto.startsWith('data:image/gif');
+    const FPS = 30;
+    let muxerCargado = null;
+    function cargarMuxer() {
+      return muxerCargado ||= new Promise((res, rej) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.min.js';
+        sc.onload = () => res(window.Mp4Muxer);
+        sc.onerror = () => { muxerCargado = null; rej(new Error('No cargó mp4-muxer')); };
+        document.head.appendChild(sc);
+      });
+    }
+
+    // El diseño sin la foto (transparente donde va la foto), para dibujarlo encima de cada cuadro
+    async function capaDiseno() {
+      const st = $('stage');
+      await document.fonts.ready;
+      const fondo = getComputedStyle(st).backgroundColor;
+      const ph = $('st-ph'), img = ph && ph.querySelector('img');
+      const rect = ph ? { x: ph.offsetLeft, y: ph.offsetTop, w: ph.offsetWidth, h: ph.offsetHeight } : { x: 0, y: 0, w: 1080, h: H() };
+      const src = img && img.getAttribute('src');
+      st.classList.add('capa');
+      if (img) img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'; // así no se copia el GIF entero en cada captura
+      try {
+        const opts = { width: 1080, height: H(), pixelRatio: 1, cacheBust: false, style: { transform: 'none', transformOrigin: 'top left' } };
+        await htmlToImage.toCanvas(st, opts).catch(() => {});
+        const capa = await htmlToImage.toCanvas(st, opts);
+        return { capa, fondo, rect };
+      } finally {
+        st.classList.remove('capa');
+        if (img && src) img.setAttribute('src', src);
+      }
+    }
+
+    // Lee el GIF: duración de cada cuadro y un decodificador para pedirlos
+    async function abrirGIF() {
+      const datos = await (await fetch(foto)).arrayBuffer();
+      const dec = new ImageDecoder({ data: datos, type: 'image/gif' });
+      await dec.tracks.ready;
+      await dec.completed;
+      const n = dec.tracks.selectedTrack.frameCount;
+      const durs = [];
+      for (let i = 0; i < n; i++) {
+        const { image } = await dec.decode({ frameIndex: i });
+        // Igual que los navegadores: un cuadro sin demora (o casi) dura 100 ms
+        durs.push(!image.duration || image.duration < 20000 ? 100000 : image.duration);
+        image.close();
+      }
+      return { dec, durs, total: durs.reduce((a, b) => a + b, 0) };
+    }
+
+    async function armarVideo(progreso) {
+      if (!('ImageDecoder' in window)) throw new Error('Este celular no puede leer el GIF para armar el video.');
+      const { capa, fondo, rect } = await capaDiseno();
+      const gif = await abrirGIF();
+      // Mínimo unos 6 s (repitiendo el GIF) y máximo 60 s
+      const largo = gif.total >= 6e6 ? Math.min(gif.total, 60e6) : gif.total * Math.ceil(6e6 / gif.total);
+      const W = 1080, Hh = H(), dt = 1e6 / FPS, n = Math.round(largo / dt);
+      const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = Hh;
+      const ctx = canvas.getContext('2d');
+      let actual = -1, cuadro = null;
+      const dibujar = async t => {
+        let r = t % gif.total, i = 0;
+        while (i < gif.durs.length - 1 && r >= gif.durs[i]) { r -= gif.durs[i]; i++; }
+        if (i !== actual) {
+          const { image } = await gif.dec.decode({ frameIndex: i });
+          if (cuadro) cuadro.close();
+          cuadro = image; actual = i;
+        }
+        ctx.fillStyle = fondo; ctx.fillRect(0, 0, W, Hh);
+        // La foto con el mismo encuadre que en la vista previa (object-fit: cover + posición)
+        const iw = cuadro.displayWidth, ih = cuadro.displayHeight;
+        const k = Math.max(rect.w / iw, rect.h / ih), dw = iw * k, dh = ih * k;
+        ctx.save(); ctx.beginPath(); ctx.rect(rect.x, rect.y, rect.w, rect.h); ctx.clip();
+        ctx.drawImage(cuadro, rect.x + (rect.w - dw) * S.encuadre.x / 100, rect.y + (rect.h - dh) * S.encuadre.y / 100, dw, dh);
+        ctx.restore();
+        ctx.drawImage(capa, 0, 0);
+      };
+      try {
+        return await codificarMP4(canvas, dibujar, n, dt, progreso).catch(async e => {
+          console.warn('MP4 directo no disponible, se graba en tiempo real', e);
+          return await grabarTiempoReal(canvas, dibujar, largo, progreso);
+        });
+      } finally { if (cuadro) cuadro.close(); gif.dec.close(); }
+    }
+
+    // MP4 con WebCodecs (rápido, no hace falta esperar lo que dura el video)
+    async function codificarMP4(canvas, dibujar, n, dt, progreso) {
+      if (!('VideoEncoder' in window)) throw new Error('Sin VideoEncoder');
+      const W = canvas.width, Hh = canvas.height;
+      let codec = null;
+      for (const c of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.640033']) {
+        try { if ((await VideoEncoder.isConfigSupported({ codec: c, width: W, height: Hh, bitrate: 8e6, framerate: FPS })).supported) { codec = c; break; } } catch {}
+      }
+      if (!codec) throw new Error('Sin H.264');
+      const M = await cargarMuxer();
+      const muxer = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: 'avc', width: W, height: Hh }, fastStart: 'in-memory' });
+      let fallo = null;
+      const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, meta), error: e => { fallo = e; } });
+      enc.configure({ codec, width: W, height: Hh, bitrate: 8e6, framerate: FPS });
+      for (let i = 0; i < n; i++) {
+        if (fallo) throw fallo;
+        await dibujar(i * dt);
+        const vf = new VideoFrame(canvas, { timestamp: Math.round(i * dt), duration: Math.round(dt) });
+        enc.encode(vf, { keyFrame: i % (FPS * 2) === 0 });
+        vf.close();
+        while (enc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 5));
+        progreso(i / n);
+      }
+      await enc.flush(); enc.close();
+      if (fallo) throw fallo;
+      muxer.finalize();
+      return new Blob([muxer.target.buffer], { type: 'video/mp4' });
+    }
+
+    // Plan B: graba el lienzo mientras se reproduce (tarda lo mismo que el video)
+    async function grabarTiempoReal(canvas, dibujar, largo, progreso) {
+      if (!window.MediaRecorder || !canvas.captureStream) throw new Error('Este celular no puede grabar video.');
+      const tipo = ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+      if (!tipo) throw new Error('Este celular no puede grabar video.');
+      await dibujar(0);
+      const rec = new MediaRecorder(canvas.captureStream(FPS), { mimeType: tipo, videoBitsPerSecond: 8e6 });
+      const partes = []; rec.ondataavailable = e => { if (e.data.size) partes.push(e.data); };
+      const parado = new Promise(r => { rec.onstop = r; });
+      rec.start(500);
+      const t0 = performance.now();
+      await new Promise(res => {
+        const paso = async () => {
+          const t = (performance.now() - t0) * 1000;
+          if (t >= largo) return res();
+          await dibujar(t); progreso(t / largo);
+          requestAnimationFrame(paso);
+        };
+        paso();
+      });
+      rec.stop(); await parado;
+      return new Blob(partes, { type: tipo.split(';')[0] });
+    }
+
+    async function guardarVideo() {
+      const bs = document.querySelectorAll('[data-video]');
+      if (!esAnimada() || [...bs].some(x => x.disabled)) return;
+      bs.forEach(x => { x.disabled = true; x.textContent = '🎬 Armando el video…'; });
+      try {
+        const blob = await armarVideo(p => bs.forEach(x => { x.textContent = `🎬 Armando el video… ${Math.round(p * 100)}%`; }));
+        await copiar(textoFinal());
+        const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
+        const fecha = new Date().toISOString().slice(0, 10);
+        const nombre = `BuenaMadera-${S.formato === 'feed' ? 'FEED' : 'HISTORIA'}-${fecha}-${Date.now() % 10000}.${ext}`;
+        const file = new File([blob], nombre, { type: blob.type });
+        if (esMovil && navigator.canShare && navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'Buena Madera' }); toast('Listo · el texto ya está copiado'); }
+          catch (err) { if (err && err.name === 'AbortError') toast('Cancelado · el texto quedó copiado'); else throw err; }
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = nombre;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 10000);
+          toast('Video descargado · el texto ya está copiado');
+        }
+        if (ext !== 'mp4') toast('Este celular armó el video en WEBM: puede que Instagram no lo acepte.', 5000);
+      } catch (e) {
+        console.error(e);
+        toast(e.message && /celular/.test(e.message) ? e.message : 'No se pudo armar el video. Probá de nuevo.', 4500);
+      } finally { bs.forEach(x => { x.disabled = false; x.textContent = '🎬 Guardar video'; }); }
+    }
+
+    // =====================================================================
     // GALERÍA DESDE DRIVE (lee la carpeta a través del Apps Script)
     // =====================================================================
     async function pedirGaleria(params) {
@@ -1764,7 +1941,7 @@
       }
       if (n !== galeriaPedido) return;
       if (!fotos.length) { aviso('La carpeta de Drive está vacía. Subí fotos a la carpeta de la galería y van a aparecer acá.'); return; }
-      g.innerHTML = fotos.map(f => `<button data-drive="${esc(f.id)}" title="${esc(f.nombre)}"><img alt="${esc(f.nombre)}" hidden></button>`).join('');
+      g.innerHTML = fotos.map(f => `<button data-drive="${esc(f.id)}" data-tipo="${esc(f.tipo || '')}" class="${f.tipo === 'image/gif' ? 'es-gif' : ''}" title="${esc(f.nombre)}"><img alt="${esc(f.nombre)}" hidden></button>`).join('');
       // Miniaturas: primero las guardadas en este celular, después las que faltan (de a 6)
       const faltan = [];
       for (const f of fotos) {
@@ -1784,7 +1961,15 @@
       await Promise.all(Array.from({ length: 6 }, trabajar));
     }
 
-    async function fotoDeDrive(id) {
+    async function fotoDeDrive(id, tipo) {
+      if (tipo === 'image/gif') {
+        // El GIF original, animado (la miniatura de Drive es una foto fija)
+        try {
+          const j = await pedirGaleria({ accion: 'original', id });
+          if (j.datos) return aDataURL(j);
+          toast('Para usar el GIF animado falta actualizar el Apps Script. Va como foto fija.', 4500);
+        } catch (err) { console.error(err); toast('No pude traer el GIF animado. Va como foto fija.', 4000); }
+      }
       const j = await pedirGaleria({ accion: 'foto', id });
       return await reducirImagen(aDataURL(j), 1600, 0.92);
     }
@@ -1957,7 +2142,9 @@
       $('btn-subir-desde-gemini').addEventListener('click', () => { cerrarModales(); destinoArchivo = 'p2'; $('file-foto').click(); });
       $('file-foto').addEventListener('change', async e => {
         const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-        const img = await reducirImagen(f, 1600, 0.92);
+        const gif = f.type === 'image/gif' && f.size < 25 * 1024 * 1024 && destinoArchivo !== 'p1';
+        const img = gif ? await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); })
+          : await reducirImagen(f, 1600, 0.92);
         if (destinoArchivo === 'p1') { destinoCamara = 'p1'; recibirFotoPropia(img); }
         else { ponerFoto(img); toast('Foto cargada'); }
       });
@@ -1967,7 +2154,7 @@
         const b = e.target.closest('[data-drive]'); if (!b || b.classList.contains('cargando')) return;
         b.classList.add('cargando');
         try {
-          const img = await fotoDeDrive(b.dataset.drive);
+          const img = await fotoDeDrive(b.dataset.drive, b.dataset.tipo);
           ponerFoto(img); cerrarModales(); toast('Foto cargada');
         } catch (err) {
           console.error(err); toast('No pude traer esa foto de Drive. Probá de nuevo.', 3500);
@@ -2043,6 +2230,7 @@
 
       document.querySelectorAll('[data-copiar]').forEach(b => b.addEventListener('click', async () => { await copiar(textoFinal()); toast('Texto copiado · pegalo en tu publicación'); }));
       document.querySelectorAll('[data-descargar]').forEach(b => b.addEventListener('click', descargar));
+      document.querySelectorAll('[data-video]').forEach(b => b.addEventListener('click', guardarVideo));
       if (modoCompartir) document.querySelectorAll('.lbl-descargar').forEach(l => l.textContent = 'Guardar / Compartir');
       // Barra superior
       $('btn-config').addEventListener('click', () => abrirModal('modal-config'));
