@@ -147,11 +147,11 @@ window.BM_ESTILO_FOTO = {
   // Estilo tomado de las fotos retocadas de la marca: interiores cálidos y en penumbra,
   // mesada de granito oscuro, luz baja de lámparas, maderas con mucho color.
   base: 'Photorealistic editorial photograph for an artisan woodworking brand from Argentina. ' +
-        'Handcrafted cutting boards made of Argentine native hardwoods in bold stripes: deep red, honey gold, pale cream and dark brown woods, satin oiled finish, rounded edges. ' +
+        'Handcrafted cutting boards made of Argentine native hardwoods in bold stripes: deep red, honey gold, pale cream and dark brown woods, satin oiled finish. ' +
         'Warm, moody, low-key lighting from warm under-cabinet lamps or a side window at golden hour; deep soft shadows, rich glowing wood tones, high detail on the grain. ' +
         'Settings: a modern warm kitchen with dark granite countertop, fresh herbs in pots, pepper mill and spices; or a rustic carpentry workshop with sawdust and timber; or an Argentine asado with grilled meat. ' +
         'Shallow depth of field, cinematic but natural color grading, shot on a full-frame camera, 35-50mm lens.',
-  evitar: 'No text, no letters, no logos, no watermarks, no brand names, no plastic, no cartoon or illustration style, no distorted hands, no extra fingers.',
+  evitar: 'Do not add any text, letters, watermarks or new logos (but keep any logo already engraved on a wooden piece in an attached photo exactly as it is), no plastic, no cartoon or illustration style, no distorted hands, no extra fingers.',
   // Espacio libre para el título, según el diseño elegido
   espacio: {
     abajo:  'Composition leaves calm, uncluttered negative space in the lower third for a headline.',
@@ -166,9 +166,12 @@ window.BM_ESTILO_FOTO = {
 // IGUAL y se cambia la luz, el color y (según el estilo) el lugar.
 // -------------------------------------------------------------------------
 window.BM_RETOQUE_REGLA =
-  'Usá la foto adjunta. La pieza de madera tiene que quedar EXACTAMENTE igual: misma forma, mismas medidas, misma combinación y orden de maderas, mismas vetas y mismos colores reales. ' +
-  'No agregues ni quites partes de la pieza. Resultado fotorrealista, como una foto profesional de producto, sin texto, sin logos nuevos y sin marcas de agua. ' +
-  '(Keep the wooden piece identical to the original photo.)';
+  'IMPORTANTE: esto es una EDICIÓN de la foto adjunta, no una foto nueva. NO redibujes la pieza de madera: copiala tal cual está en la foto. ' +
+  'Tiene que quedar idéntica: el mismo contorno, los mismos cantos y las mismas esquinas tal como son (rectos o redondeados: no los cambies), el mismo espesor, las mismas medidas y proporciones, ' +
+  'la misma combinación y orden de maderas, las mismas vetas y los mismos colores. Si tiene un logo o grabado, dejalo igual, en el mismo lugar. No agregues ni quites partes (asas, canaletas, patas). ' +
+  'Tu trabajo es solo insertar la pieza en la escena pedida: cambiá lo que la rodea (fondo, superficie, objetos y luz). Si el formato pide más espacio, extendé el fondo; no estires ni deformes la pieza. ' +
+  'Resultado fotorrealista, como una foto profesional de producto, sin texto agregado y sin marcas de agua.\n' +
+  'EDIT ONLY THE SURROUNDINGS: place the original board into the requested scene. The wooden board must stay pixel-faithful to the original: same outline, same edges and corners exactly as they are (do not round or square them), same thickness, same wood stripes and grain, same engraved logo. Do not regenerate or reshape it.';
 
 window.BM_RETOQUES = [
   { id: 'luz',    label: '✨ Mejorar luz y color',
