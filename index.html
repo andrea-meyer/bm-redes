@@ -1023,6 +1023,13 @@
     // Cada familia de modelos lo pide distinto: se prueba y se recuerda lo que funcionó.
     const LS_PENSAR = 'bm_pensar_v1';
     const OPC_PENSAR = [{ thinkingLevel: 'minimal' }, { thinkingBudget: 0 }, null];
+    // Modelo liviano para el gancho (3 frases cortas): responde mucho más rápido.
+    // Si la cuenta no lo tiene, se usa el modelo de textos y se recuerda.
+    const LS_LIVIANO = 'bm_modelo_liviano_v1';
+    const MODELO_LIVIANO = 'gemini-flash-lite-latest';
+    const modeloLiviano = () => localStorage.getItem(LS_LIVIANO) === 'no' ? modelos().texto : MODELO_LIVIANO;
+    let tiempos = {};
+
     async function geminiRapido(modelo, cuerpo) {
       let guardado = {};
       try { guardado = JSON.parse(localStorage.getItem(LS_PENSAR) || '{}'); } catch {}
@@ -1031,7 +1038,11 @@
         if (OPC_PENSAR[i]) gc.thinkingConfig = OPC_PENSAR[i];
         try {
           const j = await gemini(modelo, { ...cuerpo, generationConfig: gc });
-          if (guardado[modelo] !== i) { guardado[modelo] = i; localStorage.setItem(LS_PENSAR, JSON.stringify(guardado)); }
+          if (guardado[modelo] !== i) {
+            // se vuelve a leer: el otro pedido pudo haber guardado lo suyo mientras tanto
+            let actual = {}; try { actual = JSON.parse(localStorage.getItem(LS_PENSAR) || '{}'); } catch {}
+            actual[modelo] = i; localStorage.setItem(LS_PENSAR, JSON.stringify(actual));
+          }
           return j;
         } catch (e) {
           if (e.status === 400 && /think/i.test(e.detalle || '') && i < OPC_PENSAR.length - 1) continue;
@@ -1110,12 +1121,24 @@
       $('textos-error').hidden = true;
       try {
         const sistema = { parts: [{ text: sistemaTextos() }] };
+        tiempos = {};
+        const inicio = performance.now();
         const pedir = async parte => {
-          const j = await geminiRapido(modelos().texto, {
+          const cuerpo = {
             systemInstruction: sistema,
             contents: [{ role: 'user', parts: await partesTextos(parte) }],
             generationConfig: { responseMimeType: 'application/json', responseSchema: esquemaTextos(parte), temperature: 1 }
-          });
+          };
+          let j;
+          if (parte === 'gancho' && modeloLiviano() !== modelos().texto) {
+            try { j = await geminiRapido(modeloLiviano(), cuerpo); }
+            catch (e) {
+              if (![400, 403, 404].includes(e.status)) throw e;
+              localStorage.setItem(LS_LIVIANO, 'no');
+              j = await geminiRapido(modelos().texto, cuerpo);
+            }
+          } else j = await geminiRapido(modelos().texto, cuerpo);
+          tiempos[parte] = Math.round((performance.now() - inicio) / 1000);
           aplicarTextos(parsearJSON(textoDeRespuesta(j))); // cada parte se muestra apenas llega
         };
         const res = await Promise.allSettled([pedir('gancho'), pedir('resto')]);
@@ -1400,7 +1423,8 @@
       const el = $('estado-textos');
       if (!clave() && !S.textosListos) { el.innerHTML = 'Los textos se arman en el paso siguiente.'; }
       else if (generandoTextos) el.innerHTML = '<span class="spin" style="width:14px;height:14px;border-width:2px"></span> Escribiendo los textos…';
-      else if (S.textosListos) el.innerHTML = '<span class="ok">✓ Textos listos</span>';
+      else if (S.textosListos) el.innerHTML = '<span class="ok">✓ Textos listos</span>' +
+        (tiempos.gancho != null ? ` <small>· gancho en ${tiempos.gancho} s${tiempos.resto != null ? ` · resto en ${tiempos.resto} s` : ''}</small>` : '');
       else el.innerHTML = '';
       $('textos-cargando').hidden = !generandoTextos;
     }
